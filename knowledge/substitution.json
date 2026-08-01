@@ -1,0 +1,182 @@
+{
+  "schema_version": 1,
+  "premise": "A substitution answers: this session cannot happen as written — what preserves the most of its purpose? Fidelity is how much of the ORIGINAL session's primary adaptation survives, not how similar the two look. Every substitution names the constraint that triggered it, so the app can pick without guessing why the session is being changed.",
+
+  "constraints": [
+    { "id": "time_limited",      "description": "Less time available than the session needs.", "detect": "available_minutes < session.duration_min.min" },
+    { "id": "venue_unavailable", "description": "No track, no measured route, no gym, or session is venue-bound and the athlete is elsewhere.", "detect": "session.venue.is_bound && venue not reachable" },
+    { "id": "fatigue_high",      "description": "Recovery markers poor, or the previous quality session is too recent.", "detect": "recovery_score low, sleep debt, or hours_since_last_quality < required" },
+    { "id": "impact_limited",    "description": "A niggle, soreness, or a return from injury where impact must be reduced but aerobic work is fine.", "detect": "athlete-reported, or a sharp drop in cadence/volume tolerance" },
+    { "id": "weather",           "description": "Ice, heat, storm, or darkness making paced work unsafe or meaningless.", "detect": "external" },
+    { "id": "travel",            "description": "Away from home, unknown routes, treadmill or hotel gym only.", "detect": "calendar or location" },
+    { "id": "illness",           "description": "Symptomatic.", "detect": "athlete-reported" },
+    { "id": "schedule_conflict", "description": "The day is unavailable but the week is not.", "detect": "calendar" }
+  ],
+
+  "transforms": {
+    "shorten_reps": "Reduce repeat_count, keep rep duration and pace identical. The first choice for time or fatigue pressure — intensity is what carries the adaptation.",
+    "shorten_warmup": "Cut warmup/cooldown to 10 minutes total. Recovers 10-15 minutes with almost no cost to the session.",
+    "effort_based": "Drop pace targets, prescribe by effort/RPE. Used when the surface, gradient, weather, or GPS makes pace meaningless.",
+    "cross_train_equivalent": "Replace with cross_training_aerobic at the modality's time_multiplier, controlling by heart rate rather than pace.",
+    "downgrade_intensity": "Replace with the same family's cheaper member, or with an easy run of the same duration.",
+    "move_day": "Same session, different day, subject to hard_day_spacing.",
+    "split": "Divide into two shorter sessions on the same day. Preserves volume when a single block is impossible; does not preserve a long run's purpose.",
+    "drop": "Remove the session. The rest of the week is NOT resized to compensate."
+  },
+
+  "substitutions": [
+    {
+      "session_type": "vo2max_intervals",
+      "options": [
+        { "constraint": "time_limited",      "to": "short_intervals",         "transform": "shorten_warmup", "fidelity": 0.85, "note": "10-15 x 1 min hard / 1 min easy fits in 35 minutes door to door and gets most of the z3 time." },
+        { "constraint": "time_limited",      "to": "vo2max_intervals",        "transform": "shorten_reps",   "fidelity": 0.8,  "note": "4 reps instead of 6 beats swapping the session type. Never shorten the reps themselves below 3 minutes — that stops being a VO2max session." },
+        { "constraint": "venue_unavailable", "to": "fartlek",                 "transform": "effort_based",   "fidelity": 0.85 },
+        { "constraint": "venue_unavailable", "to": "hill_repeats",            "transform": "effort_based",   "fidelity": 0.8 },
+        { "constraint": "fatigue_high",      "to": "short_intervals",         "transform": "shorten_reps",   "fidelity": 0.6,  "note": "Shorter reps with fuller floats: real stimulus, materially lower cost." },
+        { "constraint": "fatigue_high",      "to": "cruise_intervals",        "transform": "downgrade_intensity", "fidelity": 0.45 },
+        { "constraint": "impact_limited",    "to": "cross_training_aerobic",  "transform": "cross_train_equivalent", "fidelity": 0.5, "note": "Hard intervals on a bike or in the pool preserve aerobic power but not running economy." },
+        { "constraint": "weather",           "to": "fartlek",                 "transform": "effort_based",   "fidelity": 0.8 },
+        { "constraint": "travel",            "to": "fartlek",                 "transform": "effort_based",   "fidelity": 0.85 },
+        { "constraint": "illness",           "to": "rest",                    "transform": "drop",           "fidelity": 0.0 }
+      ]
+    },
+    {
+      "session_type": "short_intervals",
+      "options": [
+        { "constraint": "time_limited",      "to": "short_intervals",        "transform": "shorten_reps",   "fidelity": 0.9 },
+        { "constraint": "venue_unavailable", "to": "fartlek",                "transform": "effort_based",   "fidelity": 0.95, "note": "Nearly the same session without the measured course." },
+        { "constraint": "fatigue_high",      "to": "strides",                "transform": "downgrade_intensity", "fidelity": 0.3, "note": "Attach to an easy run; keeps the legs sharp without the aerobic cost." },
+        { "constraint": "impact_limited",    "to": "cross_training_aerobic", "transform": "cross_train_equivalent", "fidelity": 0.55 },
+        { "constraint": "travel",            "to": "fartlek",                "transform": "effort_based",   "fidelity": 0.95 }
+      ]
+    },
+    {
+      "session_type": "tempo_continuous",
+      "options": [
+        { "constraint": "time_limited",      "to": "cruise_intervals",       "transform": "shorten_warmup", "fidelity": 0.9,  "note": "3 x 8 min at threshold with 90s float delivers comparable threshold time in less total session." },
+        { "constraint": "time_limited",      "to": "tempo_continuous",       "transform": "shorten_reps",   "fidelity": 0.8,  "note": "A 20-minute tempo is a real session. Below 15 minutes of work it stops being one." },
+        { "constraint": "venue_unavailable", "to": "tempo_continuous",       "transform": "effort_based",   "fidelity": 0.9,  "note": "Threshold is the most reliably effort-detectable intensity — 'comfortably hard, could speak in short phrases' is accurate enough without a measured route." },
+        { "constraint": "fatigue_high",      "to": "steady_run",             "transform": "downgrade_intensity", "fidelity": 0.5 },
+        { "constraint": "impact_limited",    "to": "cross_training_aerobic", "transform": "cross_train_equivalent", "fidelity": 0.65, "note": "Threshold work transfers across modalities better than VO2max work does — a hard 40 min on the bike at threshold HR is a genuine substitute." },
+        { "constraint": "weather",           "to": "cruise_intervals",       "transform": "effort_based",   "fidelity": 0.85 },
+        { "constraint": "travel",            "to": "tempo_continuous",       "transform": "effort_based",   "fidelity": 0.9,  "note": "Treadmill-friendly: the one quality session that works well indoors." },
+        { "constraint": "illness",           "to": "rest",                   "transform": "drop",           "fidelity": 0.0 }
+      ]
+    },
+    {
+      "session_type": "cruise_intervals",
+      "options": [
+        { "constraint": "time_limited",      "to": "cruise_intervals",       "transform": "shorten_reps",   "fidelity": 0.85 },
+        { "constraint": "venue_unavailable", "to": "tempo_continuous",       "transform": "effort_based",   "fidelity": 0.9 },
+        { "constraint": "fatigue_high",      "to": "steady_run",             "transform": "downgrade_intensity", "fidelity": 0.5 },
+        { "constraint": "impact_limited",    "to": "cross_training_aerobic", "transform": "cross_train_equivalent", "fidelity": 0.65 },
+        { "constraint": "travel",            "to": "tempo_continuous",       "transform": "effort_based",   "fidelity": 0.9 }
+      ]
+    },
+    {
+      "session_type": "long_run",
+      "options": [
+        { "constraint": "time_limited",      "to": "long_run",               "transform": "shorten_reps",   "fidelity": 0.75, "note": "A 70-minute long run is worth far more than a skipped 100-minute one. Shorten it; do not move it into a day that breaks hard-day spacing." },
+        { "constraint": "time_limited",      "to": "long_run_progression",   "transform": "shorten_reps",   "fidelity": 0.8,  "note": "When time is short, a 60-minute progression run recovers some of the lost stimulus — but it then counts against the quality budget." },
+        { "constraint": "schedule_conflict", "to": "long_run",               "transform": "move_day",       "fidelity": 1.0,  "note": "The long run is the most movable session in the week as long as it does not land adjacent to a quality day." },
+        { "constraint": "fatigue_high",      "to": "long_run",               "transform": "shorten_reps",   "fidelity": 0.8,  "note": "Cut 20-30% of the duration and keep the pace easy. Do not convert it to a rest day unless recovery markers are clearly bad." },
+        { "constraint": "impact_limited",    "to": "cross_training_aerobic", "transform": "cross_train_equivalent", "fidelity": 0.5, "note": "90 min of running is roughly 90 min aqua jogging, 105 min elliptical, or 135 min cycling at matched HR. The aerobic stimulus transfers; the connective-tissue loading does not." },
+        { "constraint": "weather",           "to": "long_run",               "transform": "split",          "fidelity": 0.6,  "note": "Two shorter runs preserve volume but not fatigue resistance, which is the point of the session." },
+        { "constraint": "travel",            "to": "long_run",               "transform": "effort_based",   "fidelity": 0.95 }
+      ]
+    },
+    {
+      "session_type": "long_run_with_race_pace",
+      "options": [
+        { "constraint": "time_limited",      "to": "race_pace_intervals",    "transform": "shorten_warmup", "fidelity": 0.7,  "note": "Keep the race-pace volume, lose the fatigue context." },
+        { "constraint": "fatigue_high",      "to": "long_run",               "transform": "downgrade_intensity", "fidelity": 0.6, "note": "Drop the race-pace blocks, keep the duration. Running goal pace on bad legs teaches the wrong lesson." },
+        { "constraint": "venue_unavailable", "to": "long_run_progression",   "transform": "effort_based",   "fidelity": 0.75 },
+        { "constraint": "impact_limited",    "to": "cross_training_aerobic", "transform": "cross_train_equivalent", "fidelity": 0.35, "note": "Low fidelity — this session's specificity is its whole value. If it cannot be run, the goal itself may need revisiting." }
+      ]
+    },
+    {
+      "session_type": "long_run_progression",
+      "options": [
+        { "constraint": "time_limited",      "to": "long_run_progression",   "transform": "shorten_reps",   "fidelity": 0.85 },
+        { "constraint": "fatigue_high",      "to": "long_run",               "transform": "downgrade_intensity", "fidelity": 0.65 },
+        { "constraint": "venue_unavailable", "to": "long_run_progression",   "transform": "effort_based",   "fidelity": 0.95 }
+      ]
+    },
+    {
+      "session_type": "race_pace_intervals",
+      "options": [
+        { "constraint": "time_limited",      "to": "race_pace_intervals",    "transform": "shorten_reps",   "fidelity": 0.85 },
+        { "constraint": "venue_unavailable", "to": "cruise_intervals",       "transform": "effort_based",   "fidelity": 0.7 },
+        { "constraint": "fatigue_high",      "to": "steady_run",             "transform": "downgrade_intensity", "fidelity": 0.4, "note": "In the specific phase, prefer moving this session by a day over downgrading it — it is the phase's whole point." },
+        { "constraint": "schedule_conflict", "to": "race_pace_intervals",    "transform": "move_day",       "fidelity": 1.0 },
+        { "constraint": "travel",            "to": "race_pace_intervals",    "transform": "effort_based",   "fidelity": 0.8, "note": "Treadmill works well here — constant pace is the session." }
+      ]
+    },
+    {
+      "session_type": "hill_repeats",
+      "options": [
+        { "constraint": "venue_unavailable", "to": "vo2max_intervals",       "transform": "downgrade_intensity", "fidelity": 0.8, "note": "Flat intervals get the aerobic stimulus but not the strength component; watch the higher impact cost." },
+        { "constraint": "venue_unavailable", "to": "cross_training_aerobic", "transform": "cross_train_equivalent", "fidelity": 0.6, "note": "Hard hill efforts on a bike are a closer match than flat running for the strength element." },
+        { "constraint": "time_limited",      "to": "hill_repeats",           "transform": "shorten_reps",   "fidelity": 0.85 },
+        { "constraint": "fatigue_high",      "to": "hill_sprints",           "transform": "downgrade_intensity", "fidelity": 0.4 },
+        { "constraint": "impact_limited",    "to": "cross_training_aerobic", "transform": "cross_train_equivalent", "fidelity": 0.6 }
+      ]
+    },
+    {
+      "session_type": "repetitions",
+      "options": [
+        { "constraint": "time_limited",      "to": "strides",                "transform": "downgrade_intensity", "fidelity": 0.5 },
+        { "constraint": "venue_unavailable", "to": "strides",                "transform": "effort_based",   "fidelity": 0.55 },
+        { "constraint": "fatigue_high",      "to": "strides",                "transform": "downgrade_intensity", "fidelity": 0.5, "note": "Repetitions are cheap enough that fatigue rarely justifies dropping them entirely — halve the rep count first." },
+        { "constraint": "impact_limited",    "to": "rest",                   "transform": "drop",           "fidelity": 0.0, "note": "No good non-impact substitute. Fast running is the stimulus." }
+      ]
+    },
+    {
+      "session_type": "easy_run",
+      "options": [
+        { "constraint": "time_limited",      "to": "easy_run",               "transform": "shorten_reps",   "fidelity": 0.9 },
+        { "constraint": "time_limited",      "to": "rest",                   "transform": "drop",           "fidelity": 0.0, "note": "Easy runs are the correct thing to drop when the week is compressed. They are the most replaceable session and the one whose absence for a single week costs least." },
+        { "constraint": "impact_limited",    "to": "cross_training_aerobic", "transform": "cross_train_equivalent", "fidelity": 0.8 },
+        { "constraint": "fatigue_high",      "to": "recovery_run",           "transform": "downgrade_intensity", "fidelity": 0.7 },
+        { "constraint": "weather",           "to": "cross_training_aerobic", "transform": "cross_train_equivalent", "fidelity": 0.8 },
+        { "constraint": "illness",           "to": "rest",                   "transform": "drop",           "fidelity": 0.0 }
+      ]
+    },
+    {
+      "session_type": "recovery_run",
+      "options": [
+        { "constraint": "time_limited",      "to": "rest",                   "transform": "drop",           "fidelity": 0.5, "note": "Rest achieves the same purpose. Dropping a recovery run costs nothing." },
+        { "constraint": "fatigue_high",      "to": "rest",                   "transform": "drop",           "fidelity": 0.6 },
+        { "constraint": "impact_limited",    "to": "mobility_yoga",          "transform": "downgrade_intensity", "fidelity": 0.6 }
+      ]
+    },
+    {
+      "session_type": "strength_heavy",
+      "options": [
+        { "constraint": "time_limited",      "to": "strength_heavy",         "transform": "shorten_reps",   "fidelity": 0.75, "note": "Two compound lifts at full load beats six at half load. Cut exercises, not weight." },
+        { "constraint": "venue_unavailable", "to": "plyometrics",            "transform": "downgrade_intensity", "fidelity": 0.5, "note": "Bodyweight plus bounding retains some of the stiffness and power stimulus without load." },
+        { "constraint": "venue_unavailable", "to": "hill_sprints",           "transform": "effort_based",   "fidelity": 0.5 },
+        { "constraint": "fatigue_high",      "to": "mobility_yoga",          "transform": "downgrade_intensity", "fidelity": 0.2 },
+        { "constraint": "travel",            "to": "plyometrics",            "transform": "downgrade_intensity", "fidelity": 0.5 }
+      ]
+    },
+    {
+      "session_type": "tune_up_race",
+      "options": [
+        { "constraint": "schedule_conflict", "to": "race_pace_intervals",    "transform": "move_day",       "fidelity": 0.6, "note": "A hard time trial or a race-pace session recovers some of the calibration value, but not the pacing pressure or the logistics rehearsal." },
+        { "constraint": "fatigue_high",      "to": "cruise_intervals",       "transform": "downgrade_intensity", "fidelity": 0.4 },
+        { "constraint": "illness",           "to": "rest",                   "transform": "drop",           "fidelity": 0.0 }
+      ]
+    }
+  ],
+
+  "selection_policy": {
+    "rules": [
+      "Match on the specific constraint first. Fall back to the highest-fidelity option for any constraint only if no exact match exists.",
+      "Prefer a transform that preserves intensity over one that preserves volume. Intensity is what carries the adaptation; volume can be recovered next week.",
+      "Never substitute UP in cost. A substitution may reduce recovery_cost, never increase it.",
+      "A substitution that changes counts_as_quality must be re-checked against quality_sessions_per_week and hard_day_spacing before it is committed.",
+      "If the best available fidelity is below 0.3, prefer dropping the session and saying so plainly over inventing a session that shares only a name with the original."
+    ]
+  }
+}

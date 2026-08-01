@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "knowledge_version": "2026-08-01",
+  "scope": {
+    "race_distances": ["5k", "10k", "10mile", "half"],
+    "excluded": ["marathon", "ultra"],
+    "note": "Authored for a middle/long-distance athlete (5K to half marathon) training 4-5 running days per week alongside full-time work. Marathon-specific blocks are deliberately absent; the phase model would extend to them but the numbers here are not tuned for that."
+  },
+  "documents": [
+    { "id": "intensity_model", "path": "intensity-model.json", "purpose": "Zone model and pace anchors every other document references." },
+    { "id": "session_types", "path": "session-types.json", "purpose": "Taxonomy of session types: intent, prescription, load cost, and rules for classifying a completed workout into one." },
+    { "id": "periodization", "path": "periodization.json", "purpose": "Phase library plus 12- and 16-week macro templates per race distance." },
+    { "id": "progression_rules", "path": "progression-rules.json", "purpose": "Machine-checkable bounds on volume ramp, long-run growth, hard-day spacing, deload cadence, and taper." },
+    { "id": "substitution", "path": "substitution.json", "purpose": "Ranked alternatives per session type under a named constraint, with the transform to apply." },
+    { "id": "adjustment_policies", "path": "adjustment-policies.json", "purpose": "Event-triggered rules: missed sessions, poor recovery, illness, compressed weeks, post-race." },
+    { "id": "athlete_modifiers", "path": "athlete-modifiers.json", "purpose": "Profile modifiers (masters 40+, full-time work, etc.) that override base numbers in the documents above." }
+  ],
+  "conventions": {
+    "ids": "snake_case, stable across versions. A retired id is kept with \"deprecated\": true rather than removed.",
+    "units": "Named in the field: _sec, _min, _hours, _km, _m, _fraction, _factor, _pct.",
+    "ranges": "{\"min\": x, \"max\": y} inclusive. A bare number is an exact value, not a bound.",
+    "pace_ratio": "pace_ratio_to_X = (session pace in sec/km) / (anchor X in sec/km). Values BELOW 1.0 are FASTER than the anchor. Easy running is ~1.20-1.35; threshold is ~1.00; VO2max work is ~0.90-0.95.",
+    "emphasis_weights": "0.0 = do not schedule in this phase/for this distance. 1.0 = a defining session of it. Intermediate values are relative scheduling weight, not a probability."
+  }
+}

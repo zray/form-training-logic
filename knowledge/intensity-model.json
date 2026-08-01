@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "primary_model": "seiler_three_zone",
+  "rationale": "Three zones are what the intensity-distribution literature is actually expressed in (80/20, polarized vs pyramidal), and they are the coarsest split that still separates the two mistakes that matter: easy running done too hard, and hard running not done hard enough. Daniels' five paces are carried alongside because they are what a session is actually prescribed in.",
+
+  "zones": [
+    {
+      "id": "z1",
+      "display_name": "Easy / aerobic",
+      "boundary": "Below the first lactate/ventilatory threshold",
+      "pace_ratio_to_threshold": { "min": 1.18, "max": 1.40 },
+      "hr_pct_of_max": { "min": 0.65, "max": 0.78 },
+      "talk_test": "Full sentences, nasal breathing possible",
+      "rpe_1_10": { "min": 2, "max": 4 },
+      "purpose": "Mitochondrial density, capillarisation, fat oxidation, tendon and bone loading tolerance, and the recovery substrate that lets the hard sessions be hard. This is where most of the week's volume lives.",
+      "daniels_paces": ["E"]
+    },
+    {
+      "id": "z2",
+      "display_name": "Threshold / steady",
+      "boundary": "Between the first and second thresholds",
+      "pace_ratio_to_threshold": { "min": 0.98, "max": 1.12 },
+      "hr_pct_of_max": { "min": 0.82, "max": 0.90 },
+      "talk_test": "Short phrases only; 'comfortably hard'",
+      "rpe_1_10": { "min": 5, "max": 7 },
+      "purpose": "Lactate clearance and the sustainable aerobic speed that decides 10K and half-marathon results. The single highest-yield quality zone for these distances.",
+      "daniels_paces": ["M", "T"],
+      "warning": "The zone most often entered by accident. Easy runs that drift to z2 accumulate the cost of quality work without the stimulus — this is the 'grey zone' failure the distribution rules exist to prevent."
+    },
+    {
+      "id": "z3",
+      "display_name": "VO2max and faster",
+      "boundary": "Above the second threshold",
+      "pace_ratio_to_threshold": { "min": 0.80, "max": 0.97 },
+      "hr_pct_of_max": { "min": 0.91, "max": 1.0 },
+      "talk_test": "Single words",
+      "rpe_1_10": { "min": 8, "max": 10 },
+      "purpose": "Aerobic power, running economy, neuromuscular recruitment, and lactate tolerance. Small doses; disproportionate recovery cost.",
+      "daniels_paces": ["I", "R"],
+      "note": "Repetition (R) work is metabolically z3 by pace but neuromuscularly cheap when reps are short and recoveries are full — see the per-session recovery_cost values rather than inferring cost from zone alone."
+    }
+  ],
+
+  "pace_anchors": [
+    {
+      "id": "easy_pace",
+      "definition": "Conversational aerobic pace",
+      "derive_from": "threshold_pace * 1.25",
+      "app_mapping": "TrainingPaces.easySecPerKm"
+    },
+    {
+      "id": "threshold_pace",
+      "definition": "Pace sustainable for about 60 minutes in a race — near 15K-half-marathon race pace for most trained athletes, and the reference every other ratio in this pack is expressed against.",
+      "derive_from": "Recent 5K PB * 1.06, or 10K PB * 1.02, or half-marathon PB * 0.97",
+      "app_mapping": "TrainingPaces.tempoSecPerKm"
+    },
+    {
+      "id": "vo2max_pace",
+      "definition": "3K-5K race pace; ~95-105% of velocity at VO2max",
+      "derive_from": "threshold_pace * 0.93",
+      "app_mapping": "TrainingPaces.intervalSecPerKm"
+    },
+    {
+      "id": "rep_pace",
+      "definition": "Mile-to-1500m race pace, used for short reps with full recovery",
+      "derive_from": "threshold_pace * 0.88",
+      "app_mapping": null
+    },
+    {
+      "id": "race_pace_5k",   "derive_from": "threshold_pace * 0.945", "app_mapping": null },
+    {
+      "id": "race_pace_10k",  "derive_from": "threshold_pace * 0.98",  "app_mapping": null },
+    {
+      "id": "race_pace_half", "derive_from": "threshold_pace * 1.03",  "app_mapping": null }
+  ],
+
+  "intensity_distribution": {
+    "measured_by": "share of weekly running TIME (not distance, and not session count) spent in each zone",
+    "models": [
+      {
+        "id": "pyramidal",
+        "shares": { "z1": 0.80, "z2": 0.15, "z3": 0.05 },
+        "best_for": ["base_phase", "half", "10k"],
+        "note": "More total threshold work, less z3. The better fit for base and support phases, and for half-marathon racing generally."
+      },
+      {
+        "id": "polarized",
+        "shares": { "z1": 0.80, "z2": 0.05, "z3": 0.15 },
+        "best_for": ["specific_phase", "5k", "10k"],
+        "note": "Trials switching well-trained runners from pyramidal to polarized found the larger VO2peak gain, but the effect is a sharpening one — it is a phase, not a year-round default."
+      },
+      {
+        "id": "threshold_heavy",
+        "shares": { "z1": 0.70, "z2": 0.25, "z3": 0.05 },
+        "best_for": [],
+        "note": "Included so it can be DETECTED, not prescribed. If an athlete's actual distribution lands here unintentionally, it is the grey-zone failure mode: flag it."
+      }
+    ],
+    "practical_rule": "The z1 share is the number that matters and it should not fall below 0.75 in any week outside a taper. Whether the remaining 20-25% skews z2 or z3 is a phase and race-distance decision."
+  }
+}

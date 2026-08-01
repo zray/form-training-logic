@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "premise": "Substitution answers 'this session cannot happen as written'. Adjustment answers 'something has already happened, what should the rest of the plan do about it?'. The default answer is almost always less than an athlete expects: consistency over a block matters more than any single session, and the strongest failure mode is compensating for a missed session by making the next one bigger.",
+
+  "session_priority": {
+    "note": "When a week must be cut down, keep sessions in this order. Race-distance dependent because the quality/volume balance genuinely differs.",
+    "by_race_distance": {
+      "5k":     ["vo2max_intervals", "race_pace_intervals", "cruise_intervals", "repetitions", "long_run", "strength_heavy", "easy_run", "recovery_run"],
+      "10k":    ["cruise_intervals", "vo2max_intervals", "race_pace_intervals", "long_run", "repetitions", "strength_heavy", "easy_run", "recovery_run"],
+      "10mile": ["cruise_intervals", "long_run", "race_pace_intervals", "vo2max_intervals", "strength_heavy", "easy_run", "repetitions", "recovery_run"],
+      "half":   ["long_run", "cruise_intervals", "race_pace_intervals", "vo2max_intervals", "strength_heavy", "easy_run", "repetitions", "recovery_run"]
+    },
+    "override_by_phase": {
+      "base": "Long run and easy volume rise in priority; VO2max work falls to the bottom.",
+      "specific": "The race-specific session (race_pace_intervals, long_run_with_race_pace) outranks everything including the long run.",
+      "taper": "Nothing is worth rescuing at the cost of freshness. Drop rather than reschedule."
+    }
+  },
+
+  "policies": [
+    {
+      "id": "missed_single_quality_session",
+      "trigger": "A session with counts_as_quality was not completed.",
+      "actions": [
+        { "condition": "At least 2 days remain in the week AND hard_day_spacing can still be satisfied", "action": "reschedule", "detail": "Move it later in the week and shift or shorten whatever it displaces." },
+        { "condition": "Spacing cannot be satisfied", "action": "drop", "detail": "Do not stack it against another quality day. One missed session in a 12-16 week block is noise." }
+      ],
+      "never": ["Add it to the following week as a third quality session.", "Lengthen the next quality session to compensate."]
+    },
+    {
+      "id": "missed_long_run",
+      "trigger": "The week's long run was not completed.",
+      "actions": [
+        { "condition": "Up to 2 days remain and no quality session sits adjacent", "action": "reschedule", "detail": "Move it, shortening by 10-15% if it now falls on a day with less time." },
+        { "condition": "The week is over", "action": "drop_and_clamp", "detail": "Do not extend next week's long run to make up. Clamp it to at most 1.0x — not 1.1x — of the last long run actually completed, since long_run_step_up measures against COMPLETED runs and the 30-day best is now stale." }
+      ],
+      "never": ["Combine two long runs into one longer one."]
+    },
+    {
+      "id": "missed_partial_week",
+      "trigger": "Two or more planned sessions missed in one week.",
+      "actions": [
+        { "condition": "always", "action": "accept_week_as_is", "detail": "Treat the week as an unplanned deload. Resume the following week at its planned volume_factor, not at a raised one." },
+        { "condition": "The missed week was a loading week immediately before a scheduled deload", "action": "promote", "detail": "Skip the scheduled deload and run the next week as a normal loading week — the deload has effectively already happened." }
+      ]
+    },
+    {
+      "id": "missed_full_week",
+      "trigger": "No training completed for 7 or more days.",
+      "actions": [
+        { "condition": "gap_days <= 10", "action": "resume_reduced", "detail": "Resume at 0.85 of the last completed week's volume, with one quality session rather than two, then rejoin the template." },
+        { "condition": "gap_days 11-21", "action": "rebuild", "detail": "Two rebuilding weeks at 0.7 then 0.85 of the last completed volume, quality reintroduced only in the second. Push the template back by two weeks if the race date allows; if it does not, cut a support week rather than shortening the taper." },
+        { "condition": "gap_days > 21", "action": "regenerate_block", "detail": "Fitness assumptions are stale. Rebuild the block from current sustained volume and re-derive pace anchors from the most recent hard effort, not from the pre-gap PB." }
+      ]
+    },
+    {
+      "id": "poor_recovery_signal",
+      "trigger": "Recovery markers are poor on the morning of a quality session — elevated resting HR, suppressed HRV, sleep debt, or a self-reported low score.",
+      "actions": [
+        { "condition": "single day", "action": "reduce_volume_keep_intensity", "detail": "Cut the work volume by about a third (6 reps becomes 4) and keep the paces. If the first rep at pace feels wrong, stop the session and run easy — that is a legitimate outcome, not a failure." },
+        { "condition": "two consecutive days", "action": "downgrade", "detail": "Convert the quality session to an easy run of the same duration." },
+        { "condition": "three or more consecutive days, or a week of poor markers", "action": "convert_week_to_deload", "detail": "Apply deload_volume_factor to the remainder of the week and drop to one quality session. Then resume the template — do not try to reclaim the lost loading week." }
+      ],
+      "masters_note": "After 40 the signal-to-noise on recovery markers is better than the temptation to ignore them suggests. The cost of one downgraded session is a day; the cost of pushing through a week of them is a block."
+    },
+    {
+      "id": "illness",
+      "trigger": "Symptomatic illness.",
+      "actions": [
+        { "condition": "Symptoms above the neck only, no fever", "action": "reduce", "detail": "Easy running only, at reduced duration. No quality sessions." },
+        { "condition": "Fever, chest symptoms, or systemic illness", "action": "stop", "detail": "No training. Resume only after 48 hours symptom-free." },
+        { "condition": "Returning after illness", "action": "resume_reduced", "detail": "Three to five days of easy running at 60-70% of normal volume before the first quality session, regardless of how good the legs feel." }
+      ]
+    },
+    {
+      "id": "niggle_detected",
+      "trigger": "Localised pain that changes gait, or persists beyond a warmup.",
+      "actions": [
+        { "condition": "Pain eases during the warmup and does not alter gait", "action": "proceed_monitored", "detail": "Continue but drop the session's impact component — substitute a hill or track session for a flat effort-based one, and cut the volume by a quarter." },
+        { "condition": "Pain persists or alters gait", "action": "substitute_impact_limited", "detail": "Apply the impact_limited substitution for every affected session until symptom-free for 3 days, then rebuild running volume at 0.7, 0.85, 1.0 across three weeks." }
+      ],
+      "never": ["Run through gait-altering pain to protect a weekly volume number."]
+    },
+    {
+      "id": "compressed_week",
+      "trigger": "Available training days fall below the template's running_days_per_week.",
+      "actions": [
+        { "condition": "One day lost", "action": "drop_lowest_priority", "detail": "Drop the lowest-ranked session by session_priority — usually a recovery or easy run. Do not redistribute its volume across the remaining days." },
+        { "condition": "Two or more days lost", "action": "keep_top_two", "detail": "Keep the top two sessions by session_priority for the phase, subject to hard_day_spacing, and let the week land as a de facto deload." }
+      ],
+      "note": "A 4-day week with both quality sessions and the long run intact is a better week than a 6-day week with everything shortened to fit."
+    },
+    {
+      "id": "travel_week",
+      "trigger": "Known travel, unfamiliar routes, or gym-only access.",
+      "actions": [
+        { "condition": "always", "action": "convert_to_portable", "detail": "Replace paced sessions with effort-based equivalents (fartlek, effort tempo) and venue-bound sessions with portable ones. Schedule the week's quality on the days framing the travel, not during it." }
+      ],
+      "note": "Sessions carrying a bound venue cannot travel; sessions with portability 'high' (fartlek, effort tempo, strides, hill sprints, strength) can. Prefer converting before rescheduling."
+    },
+    {
+      "id": "overreaching_detected",
+      "trigger": "Two or more of: paces at a given HR drifting slower over 2+ weeks; resting HR elevated for a week; quality sessions repeatedly abandoned; sleep quality falling; motivation collapse.",
+      "actions": [
+        { "condition": "always", "action": "insert_deload", "detail": "Insert an unscheduled deload week immediately at 0.65 volume with one quality session, then resume one week behind the template. If two indicators persist after the deload, take a second easier week rather than resuming." }
+      ],
+      "masters_note": "The classic masters pattern is 6-8 weeks of a three-hard-day week ending in exactly this state. Check quality_sessions_per_week and hard_day_spacing compliance for the preceding weeks before blaming the volume."
+    },
+    {
+      "id": "ahead_of_plan",
+      "trigger": "Sessions consistently completed faster than target paces at lower-than-expected HR, with good recovery markers, for 2+ weeks.",
+      "actions": [
+        { "condition": "A recent race or time trial supports it", "action": "recalibrate_paces", "detail": "Re-derive threshold_pace from the new result and let every dependent pace shift with it. Do not adjust paces from workout performance alone — training paces derived from training create a ratchet." },
+        { "condition": "No supporting race", "action": "hold", "detail": "Keep the paces. Feeling good is what a correctly-loaded block is supposed to feel like in the support phase." }
+      ],
+      "never": ["Add a third quality session because the plan feels easy.", "Raise weekly volume above the ramp limits because a week felt comfortable."]
+    },
+    {
+      "id": "post_race",
+      "trigger": "A race was completed.",
+      "actions": [
+        { "condition": "always", "action": "enforce_recovery", "detail": "Apply post_race_recovery from progression-rules: no quality within 2 days (3K), 3 days (5K), 5 days (10K), 8 days (half). Easy running only, at reduced volume." },
+        { "condition": "The race was the block's target", "action": "transition_phase", "detail": "Enter a transition phase of 1-2 weeks: no quality sessions, volume at 0.5-0.7, unstructured. The next block starts from recovery." }
+      ]
+    },
+    {
+      "id": "heat_or_altitude",
+      "trigger": "Ambient conditions materially harder than the conditions the pace anchors were derived in.",
+      "actions": [
+        { "condition": "always", "action": "effort_based", "detail": "Switch quality sessions to effort/HR targets. Expect 3-6 sec/km slower per 5 degrees C above ~15C and treat that as correct, not as lost fitness. Do not recalibrate pace anchors from sessions run in heat." }
+      ]
+    }
+  ],
+
+  "invariants": [
+    "Never compensate for missed volume by exceeding the ramp rules the following week.",
+    "Never let an adjustment produce three quality sessions in a week, or two within the spacing minimum.",
+    "Never shorten a taper to recover missed training. If time was lost, cut from the support phase.",
+    "Never re-derive pace anchors from a workout — only from a race, a time trial, or a deliberate assessment.",
+    "Prefer telling the athlete plainly what was dropped and why over silently reshaping the week to hide it."
+  ]
+}

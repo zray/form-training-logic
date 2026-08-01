@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "premise": "These are the bounds a generated or adjusted plan must satisfy. Each rule is written so it can be evaluated against a proposed week without a model in the loop, and each carries a severity so a validator can distinguish 'reject and regenerate' from 'note it'.",
+  "severity_levels": {
+    "violation": "The week is invalid. Regenerate or clamp.",
+    "warning": "Allowed, but should be surfaced to the athlete and should not persist for more than one week.",
+    "info": "Advisory only."
+  },
+
+  "rules": [
+    {
+      "id": "weekly_volume_ramp",
+      "severity": "violation",
+      "statement": "Weekly running volume may not exceed the previous week's by more than max_increase_fraction, except when returning from a deload week.",
+      "params": { "max_increase_fraction": 0.08, "max_increase_fraction_default": 0.10, "post_deload_exempt": true },
+      "evaluate": "next_week_km <= prev_week_km * (1 + max_increase_fraction)",
+      "note": "The 10% rule was never validated in a trial, but some ceiling is needed and 8% is the conservative masters-appropriate version. Its real value is preventing the 25% jumps that follow a missed week."
+    },
+    {
+      "id": "three_week_volume_ramp",
+      "severity": "violation",
+      "statement": "Volume may not rise more than max_increase_fraction across any rolling three-week window.",
+      "params": { "max_increase_fraction": 0.20 },
+      "evaluate": "week_n_km <= week_n_minus_3_km * 1.20",
+      "note": "Catches the failure the weekly rule misses: three consecutive 8% weeks compound to 26%."
+    },
+    {
+      "id": "acute_chronic_workload_ratio",
+      "severity": "warning",
+      "statement": "The ratio of this week's load to the trailing four-week average should sit in the sweet spot.",
+      "params": { "target_range": { "min": 0.8, "max": 1.3 }, "violation_above": 1.5, "chronic_window_weeks": 4 },
+      "evaluate": "acwr = week_km / mean(previous_4_weeks_km); warn outside 0.8-1.3, violation above 1.5",
+      "note": "Evidence is mixed and ACWR is a poorer predictor in endurance running than the enthusiasm suggests. Use it as a guardrail on jumps, not as a training target — a deload week correctly produces a low ratio and that is not a problem to fix."
+    },
+    {
+      "id": "long_run_step_up",
+      "severity": "violation",
+      "statement": "A planned long run may not exceed 110% of the longest run actually completed in the previous 30 days.",
+      "params": { "max_step_up_fraction": 0.10, "lookback_days": 30 },
+      "note": "Single-session jumps predict injury better than weekly totals do. This is the rule that matters most after a missed or disrupted week."
+    },
+    {
+      "id": "long_run_duration_cap",
+      "severity": "violation",
+      "statement": "The long run is capped by TIME, per race distance, not by distance.",
+      "params": { "cap_min_by_race": { "5k": 80, "10k": 90, "10mile": 105, "half": 110 } },
+      "note": "Capping by distance means a slow or hilly day silently becomes a longer session. For a 5K-half athlete there is no aerobic return past these caps that justifies the recovery cost."
+    },
+    {
+      "id": "long_run_share_of_week",
+      "severity": "warning",
+      "statement": "The long run should not exceed max_share of weekly volume.",
+      "params": { "max_share": 0.35, "target_share": { "min": 0.25, "max": 0.33 } },
+      "note": "A long run over a third of the week means the rest of the week is too small, not that the long run is too big."
+    },
+    {
+      "id": "quality_sessions_per_week",
+      "severity": "violation",
+      "statement": "The number of sessions with counts_as_quality = true may not exceed max_per_week.",
+      "params": { "max_per_week": 2, "max_per_week_default": 3, "max_per_week_specific_phase_sub_10k": 2 },
+      "note": "Two per week is the masters ceiling. A third hard day produces accumulated fatigue rather than adaptation. Note that a progression long run and a race-pace long run both COUNT — this is the rule most often broken by accident."
+    },
+    {
+      "id": "hard_day_spacing",
+      "severity": "violation",
+      "statement": "Consecutive quality sessions must be separated by at least min_hours, taking the higher of the two sessions' own requirements.",
+      "params": { "min_hours": 48, "min_hours_masters": 72, "min_easy_days_between": 2 },
+      "evaluate": "hours_between(quality_a, quality_b) >= max(a.min_hours_before_next_hard, b.min_hours_before_next_hard)",
+      "note": "72 hours rather than 48 is the single most consequential masters adjustment. A Tue/Thu/Sat hard pattern that a 30-year-old absorbs produces overreaching after 40 within 6-8 weeks."
+    },
+    {
+      "id": "day_after_hard_must_be_easy",
+      "severity": "violation",
+      "statement": "The day following a quality session or a long run must be rest, recovery_run, easy_run, or mobility_yoga.",
+      "params": { "permitted_next_day_types": ["rest", "recovery_run", "easy_run", "mobility_yoga", "cross_training_aerobic"] }
+    },
+    {
+      "id": "strength_placement",
+      "severity": "warning",
+      "statement": "Heavy strength must not be scheduled the day before a quality run, and is best placed on the same day as one.",
+      "params": { "forbidden_day_before": ["vo2max_intervals", "race_pace_intervals", "tune_up_race", "cruise_intervals", "tempo_continuous"] },
+      "note": "Stacking strength onto a hard day preserves easy days as genuinely easy. Spreading them means no day is fully recovered."
+    },
+    {
+      "id": "rest_days_per_week",
+      "severity": "warning",
+      "statement": "At least one full rest day per week; at least two in a deload week.",
+      "params": { "min_per_week": 1, "min_per_deload_week": 2 }
+    },
+    {
+      "id": "deload_cadence",
+      "severity": "warning",
+      "statement": "No more than max_consecutive_loading_weeks without a deload.",
+      "params": { "max_consecutive_loading_weeks": 3, "max_consecutive_loading_weeks_default": 4, "deload_volume_factor": 0.70 }
+    },
+    {
+      "id": "intensity_distribution",
+      "severity": "warning",
+      "statement": "Weekly z1 share of running TIME must not fall below min_z1_share outside a taper.",
+      "params": { "min_z1_share": 0.75, "target_z1_share": 0.80, "grey_zone_warning_z2_share_above": 0.22 },
+      "note": "The failure this catches is easy runs drifting into z2 — cost of quality work, stimulus of neither."
+    },
+    {
+      "id": "taper_structure",
+      "severity": "violation",
+      "statement": "In a taper, volume falls and intensity does not.",
+      "params": {
+        "length_days_by_race": { "5k": { "min": 7, "max": 10 }, "10k": { "min": 10, "max": 14 }, "10mile": { "min": 12, "max": 16 }, "half": { "min": 12, "max": 16 } },
+        "total_volume_reduction_fraction": { "min": 0.41, "max": 0.60 },
+        "maintain_intensity": true,
+        "maintain_session_frequency": true,
+        "max_length_days": 21
+      },
+      "note": "A meta-analysis of 27 tapering studies converged on a two-week taper with volume down 41-60% and intensity and frequency held constant. Cutting intensity as well erases the gain; tapering longer than three weeks starts costing aerobic fitness."
+    },
+    {
+      "id": "race_week_shape",
+      "severity": "warning",
+      "statement": "Race week contains one short sharpener 3-4 days out, strides 2 days out, and rest or 20 minutes easy the day before.",
+      "params": { "sharpener_work_duration_min": { "min": 6, "max": 12 }, "sharpener_days_before_race": { "min": 3, "max": 4 } }
+    },
+    {
+      "id": "post_race_recovery",
+      "severity": "violation",
+      "statement": "No quality session within recovery_days of a race.",
+      "params": { "recovery_days_by_race": { "3k": 2, "5k": 3, "10k": 5, "10mile": 7, "half": 8 } }
+    },
+    {
+      "id": "consecutive_running_days",
+      "severity": "warning",
+      "statement": "No more than max_consecutive running days.",
+      "params": { "max_consecutive": 4, "max_consecutive_masters": 3 }
+    },
+    {
+      "id": "vo2max_frequency",
+      "severity": "warning",
+      "statement": "At most one z3 interval session per week, and none in two consecutive deload weeks.",
+      "params": { "max_per_week": 1 },
+      "note": "Strides and hill sprints are exempt — they are neuromuscular, not aerobic-power, sessions."
+    },
+    {
+      "id": "speed_maintenance",
+      "severity": "info",
+      "statement": "Some neuromuscular work (strides, hill sprints, or repetitions) should appear in every week including base and taper.",
+      "params": { "min_sessions_per_week": 1 },
+      "note": "Speed is the quality that erodes fastest after 40 and the cheapest to defend. Blocks that drop it entirely during base pay for it in the specific phase."
+    }
+  ],
+
+  "derived_quantities": {
+    "peak_weekly_volume_km": "The highest 4-week rolling average weekly volume actually sustained in the last 12 months, times 1.05. Never a single best week.",
+    "acwr": "this_week_km / mean(previous 4 weeks km)",
+    "z1_share": "sum(duration of segments classified z1) / sum(duration of all running segments)",
+    "weekly_quality_count": "count of sessions whose session type has counts_as_quality = true"
+  }
+}

@@ -1,0 +1,640 @@
+{
+  "schema_version": 1,
+  "field_notes": {
+    "session_role": "Maps 1:1 onto the app's SessionRole enum (long_run, key_session, easy_run, recovery_run, yoga, strength).",
+    "activity_type": "Maps 1:1 onto the app's ActivityType enum (run, yoga, circuit_training, walk, other).",
+    "recovery_cost": "0.0-1.0 relative systemic cost. Used to decide what may follow what, not to compute training load.",
+    "classification": "Rules for deciding, after the fact, which type a completed workout was. Every field is optional; a matcher should score across the fields it can evaluate rather than requiring all of them. `requires_detected_reps` aligns with the app's existing rule that a single whole-run .work segment is not evidence of reps.",
+    "phase_emphasis": "Keyed by phase id from periodization.json.",
+    "race_emphasis": "Keyed by race distance."
+  },
+
+  "session_types": [
+    {
+      "id": "recovery_run",
+      "display_name": "Recovery run",
+      "family": "aerobic",
+      "session_role": "recovery_run",
+      "activity_type": "run",
+      "zone": "z1",
+      "intent": "Circulate blood through legs that are still repairing, with no adaptive ambition of its own. Its only job is to make tomorrow's session possible.",
+      "primary_adaptations": ["recovery_facilitation"],
+      "prescription": {
+        "duration_min": { "min": 20, "max": 40 },
+        "pace_anchor": "easy_pace",
+        "pace_ratio_to_threshold": { "min": 1.28, "max": 1.42 },
+        "structure": "continuous",
+        "optional_addons": []
+      },
+      "load": { "recovery_cost": 0.1, "counts_as_quality": false, "min_hours_before_next_hard": 0 },
+      "classification": {
+        "requires_detected_reps": false,
+        "duration_min": { "min": 15, "max": 45 },
+        "pace_ratio_to_threshold": { "min": 1.25, "max": 1.5 },
+        "hr_pct_of_max": { "min": 0.55, "max": 0.75 }
+      },
+      "phase_emphasis": { "base": 0.8, "support": 1.0, "specific": 1.0, "taper": 0.8 },
+      "race_emphasis": { "5k": 1.0, "10k": 1.0, "10mile": 1.0, "half": 1.0 },
+      "masters_note": "The session masters runners most often skip and most need. Running it slower than feels dignified is the point."
+    },
+    {
+      "id": "easy_run",
+      "display_name": "Easy run",
+      "family": "aerobic",
+      "session_role": "easy_run",
+      "activity_type": "run",
+      "zone": "z1",
+      "intent": "The bulk of weekly volume and the source of most aerobic adaptation. Everything else in the week is built on how much of this can be absorbed.",
+      "primary_adaptations": ["mitochondrial_density", "capillarisation", "fat_oxidation", "connective_tissue_tolerance"],
+      "prescription": {
+        "duration_min": { "min": 35, "max": 70 },
+        "pace_anchor": "easy_pace",
+        "pace_ratio_to_threshold": { "min": 1.20, "max": 1.35 },
+        "structure": "continuous",
+        "optional_addons": ["strides"]
+      },
+      "load": { "recovery_cost": 0.25, "counts_as_quality": false, "min_hours_before_next_hard": 0 },
+      "classification": {
+        "requires_detected_reps": false,
+        "duration_min": { "min": 25, "max": 80 },
+        "pace_ratio_to_threshold": { "min": 1.15, "max": 1.4 },
+        "hr_pct_of_max": { "min": 0.65, "max": 0.80 }
+      },
+      "phase_emphasis": { "base": 1.0, "support": 1.0, "specific": 1.0, "taper": 1.0 },
+      "race_emphasis": { "5k": 1.0, "10k": 1.0, "10mile": 1.0, "half": 1.0 }
+    },
+    {
+      "id": "long_run",
+      "display_name": "Long run",
+      "family": "aerobic",
+      "session_role": "long_run",
+      "activity_type": "run",
+      "zone": "z1",
+      "intent": "Extend the duration the aerobic system can hold without decay. For 5K-half athletes this is a time-on-feet session, not a distance trophy.",
+      "primary_adaptations": ["fatigue_resistance", "glycogen_storage", "fat_oxidation", "mitochondrial_density"],
+      "prescription": {
+        "duration_min": { "min": 60, "max": 110 },
+        "pace_anchor": "easy_pace",
+        "pace_ratio_to_threshold": { "min": 1.20, "max": 1.35 },
+        "structure": "continuous",
+        "share_of_week_volume": { "min": 0.25, "max": 0.35 },
+        "optional_addons": ["strides", "closing_progression"]
+      },
+      "load": { "recovery_cost": 0.55, "counts_as_quality": false, "min_hours_before_next_hard": 24, "masters_min_hours_before_next_hard": 48 },
+      "classification": {
+        "requires_detected_reps": false,
+        "duration_min": { "min": 60, "max": 150 },
+        "is_longest_run_of_week": true,
+        "pace_ratio_to_threshold": { "min": 1.12, "max": 1.4 }
+      },
+      "phase_emphasis": { "base": 1.0, "support": 1.0, "specific": 0.8, "taper": 0.5 },
+      "race_emphasis": { "5k": 0.7, "10k": 0.9, "10mile": 1.0, "half": 1.0 },
+      "duration_cap_min_by_race": { "5k": 80, "10k": 90, "10mile": 105, "half": 110 },
+      "masters_note": "Beyond ~110 minutes the marginal aerobic return for a half-marathon athlete is small and the recovery cost climbs steeply. Cap by time, not distance, so a slow day does not silently become a longer session."
+    },
+    {
+      "id": "long_run_progression",
+      "display_name": "Progression long run",
+      "family": "mixed",
+      "session_role": "long_run",
+      "activity_type": "run",
+      "zone": "z1",
+      "intent": "A long run that finishes faster than it started, teaching the athlete to hold form on tired legs without the cost of a separate quality session.",
+      "primary_adaptations": ["fatigue_resistance", "lactate_clearance", "pacing_discipline"],
+      "prescription": {
+        "duration_min": { "min": 60, "max": 105 },
+        "structure": "progression",
+        "segments": [
+          { "kind": "work", "share_of_session": 0.65, "pace_anchor": "easy_pace" },
+          { "kind": "work", "share_of_session": 0.25, "pace_anchor": "race_pace_half" },
+          { "kind": "work", "share_of_session": 0.10, "pace_anchor": "threshold_pace" }
+        ]
+      },
+      "load": { "recovery_cost": 0.7, "counts_as_quality": true, "min_hours_before_next_hard": 48, "masters_min_hours_before_next_hard": 72 },
+      "classification": {
+        "requires_detected_reps": false,
+        "duration_min": { "min": 55, "max": 130 },
+        "second_half_faster_than_first_by_pct": { "min": 4, "max": 25 }
+      },
+      "phase_emphasis": { "base": 0.4, "support": 0.9, "specific": 0.8, "taper": 0.2 },
+      "race_emphasis": { "5k": 0.4, "10k": 0.8, "10mile": 1.0, "half": 1.0 },
+      "scheduling_note": "Counts against the week's quality budget. Two quality sessions plus a progression long run is three hard days, not two."
+    },
+    {
+      "id": "long_run_with_race_pace",
+      "display_name": "Long run with race-pace blocks",
+      "family": "mixed",
+      "session_role": "long_run",
+      "activity_type": "run",
+      "zone": "z2",
+      "intent": "The defining specific-phase session for the half: rehearse goal pace under accumulating fatigue.",
+      "primary_adaptations": ["specific_endurance", "pacing_discipline", "lactate_clearance"],
+      "prescription": {
+        "duration_min": { "min": 70, "max": 105 },
+        "structure": "intervals_within_long_run",
+        "segments": [
+          { "kind": "warmup", "duration_min": { "min": 15, "max": 25 }, "pace_anchor": "easy_pace" },
+          { "kind": "work", "repeat_count": { "min": 2, "max": 4 }, "rep_duration_min": { "min": 8, "max": 15 }, "pace_anchor": "race_pace_half" },
+          { "kind": "rest", "rep_duration_min": { "min": 3, "max": 5 }, "pace_anchor": "easy_pace" },
+          { "kind": "cooldown", "duration_min": { "min": 10, "max": 20 }, "pace_anchor": "easy_pace" }
+        ]
+      },
+      "load": { "recovery_cost": 0.8, "counts_as_quality": true, "min_hours_before_next_hard": 48, "masters_min_hours_before_next_hard": 72 },
+      "classification": {
+        "requires_detected_reps": true,
+        "work_rep_class": "tempo",
+        "work_reps": { "min": 2, "max": 5 },
+        "rep_duration_sec": { "min": 420, "max": 1200 },
+        "duration_min": { "min": 60, "max": 130 },
+        "pace_ratio_to_threshold": { "min": 1.0, "max": 1.09 }
+      },
+      "phase_emphasis": { "base": 0.0, "support": 0.5, "specific": 1.0, "taper": 0.3 },
+      "race_emphasis": { "5k": 0.0, "10k": 0.4, "10mile": 0.9, "half": 1.0 }
+    },
+    {
+      "id": "steady_run",
+      "display_name": "Steady / aerobic-strong run",
+      "family": "aerobic",
+      "session_role": "easy_run",
+      "activity_type": "run",
+      "zone": "z2",
+      "intent": "Sustained running just below threshold. Cheaper than a tempo, more stimulus than an easy run — useful when quality budget is spent but the week needs substance.",
+      "primary_adaptations": ["aerobic_power", "lactate_clearance"],
+      "prescription": {
+        "duration_min": { "min": 30, "max": 50 },
+        "pace_anchor": "race_pace_half",
+        "pace_ratio_to_threshold": { "min": 1.03, "max": 1.12 },
+        "structure": "continuous"
+      },
+      "load": { "recovery_cost": 0.45, "counts_as_quality": false, "min_hours_before_next_hard": 24, "masters_min_hours_before_next_hard": 48 },
+      "classification": {
+        "requires_detected_reps": false,
+        "duration_min": { "min": 25, "max": 60 },
+        "pace_ratio_to_threshold": { "min": 1.0, "max": 1.15 },
+        "hr_pct_of_max": { "min": 0.80, "max": 0.88 }
+      },
+      "phase_emphasis": { "base": 0.6, "support": 0.7, "specific": 0.5, "taper": 0.3 },
+      "race_emphasis": { "5k": 0.4, "10k": 0.7, "10mile": 0.9, "half": 1.0 },
+      "warning": "Easy to over-use. If more than one of these appears per week alongside two quality sessions, the week has drifted threshold-heavy."
+    },
+
+    {
+      "id": "tempo_continuous",
+      "display_name": "Tempo run",
+      "family": "threshold",
+      "session_role": "key_session",
+      "activity_type": "run",
+      "zone": "z2",
+      "intent": "Continuous running at the pace lactate production and clearance balance. The highest-yield single session for 10K and half performance.",
+      "primary_adaptations": ["lactate_threshold", "lactate_clearance", "mitochondrial_density"],
+      "prescription": {
+        "structure": "continuous_work_block",
+        "segments": [
+          { "kind": "warmup", "distance_km": 2, "pace_anchor": "easy_pace" },
+          { "kind": "work", "repeat_count": 1, "duration_min": { "min": 20, "max": 40 }, "pace_anchor": "threshold_pace" },
+          { "kind": "cooldown", "distance_km": 2, "pace_anchor": "easy_pace" }
+        ],
+        "pace_ratio_to_threshold": { "min": 0.99, "max": 1.03 }
+      },
+      "load": { "recovery_cost": 0.65, "counts_as_quality": true, "min_hours_before_next_hard": 48, "masters_min_hours_before_next_hard": 72 },
+      "classification": {
+        "requires_detected_reps": false,
+        "work_rep_class": "tempo",
+        "work_reps": { "min": 1, "max": 1 },
+        "rep_duration_sec": { "min": 900, "max": 2700 },
+        "pace_ratio_to_threshold": { "min": 0.96, "max": 1.06 }
+      },
+      "phase_emphasis": { "base": 0.5, "support": 1.0, "specific": 0.9, "taper": 0.6 },
+      "race_emphasis": { "5k": 0.7, "10k": 1.0, "10mile": 1.0, "half": 1.0 }
+    },
+    {
+      "id": "cruise_intervals",
+      "display_name": "Cruise intervals",
+      "family": "threshold",
+      "session_role": "key_session",
+      "activity_type": "run",
+      "zone": "z2",
+      "intent": "Break threshold work into reps with short floating recoveries so more total time at threshold can be accumulated than a continuous tempo allows, at slightly lower perceived cost.",
+      "primary_adaptations": ["lactate_threshold", "lactate_clearance"],
+      "prescription": {
+        "structure": "intervals",
+        "segments": [
+          { "kind": "warmup", "distance_km": 2, "pace_anchor": "easy_pace" },
+          { "kind": "work", "repeat_count": { "min": 3, "max": 6 }, "rep_duration_min": { "min": 5, "max": 10 }, "pace_anchor": "threshold_pace" },
+          { "kind": "rest", "rep_duration_sec": { "min": 60, "max": 120 }, "pace_anchor": "easy_pace" },
+          { "kind": "cooldown", "distance_km": 2, "pace_anchor": "easy_pace" }
+        ],
+        "total_work_duration_min": { "min": 20, "max": 45 },
+        "rest_ratio_of_work": { "min": 0.15, "max": 0.25 }
+      },
+      "load": { "recovery_cost": 0.65, "counts_as_quality": true, "min_hours_before_next_hard": 48, "masters_min_hours_before_next_hard": 72 },
+      "classification": {
+        "requires_detected_reps": true,
+        "work_rep_class": "tempo",
+        "work_reps": { "min": 2, "max": 8 },
+        "rep_duration_sec": { "min": 240, "max": 720 },
+        "pace_ratio_to_threshold": { "min": 0.96, "max": 1.05 }
+      },
+      "phase_emphasis": { "base": 0.4, "support": 1.0, "specific": 1.0, "taper": 0.6 },
+      "race_emphasis": { "5k": 0.8, "10k": 1.0, "10mile": 1.0, "half": 1.0 },
+      "masters_note": "Generally preferable to a long continuous tempo after 40 — same threshold time, lower joint and mental load, easier to abort partway if the day is bad."
+    },
+
+    {
+      "id": "vo2max_intervals",
+      "display_name": "VO2max intervals",
+      "family": "vo2max",
+      "session_role": "key_session",
+      "activity_type": "run",
+      "zone": "z3",
+      "intent": "Accumulate time at or near maximal oxygen uptake. It takes roughly two minutes to reach VO2max, which is why reps shorter than three minutes spend little time there.",
+      "primary_adaptations": ["vo2max", "aerobic_power", "running_economy"],
+      "prescription": {
+        "structure": "intervals",
+        "segments": [
+          { "kind": "warmup", "distance_km": 2.5, "pace_anchor": "easy_pace" },
+          { "kind": "work", "repeat_count": { "min": 4, "max": 6 }, "rep_duration_min": { "min": 3, "max": 5 }, "pace_anchor": "vo2max_pace" },
+          { "kind": "rest", "rep_duration_min": { "min": 2, "max": 4 }, "pace_anchor": "easy_pace" },
+          { "kind": "cooldown", "distance_km": 2, "pace_anchor": "easy_pace" }
+        ],
+        "total_work_duration_min": { "min": 12, "max": 25 },
+        "rest_ratio_of_work": { "min": 0.5, "max": 1.0 },
+        "pace_ratio_to_threshold": { "min": 0.90, "max": 0.95 }
+      },
+      "load": { "recovery_cost": 0.9, "counts_as_quality": true, "min_hours_before_next_hard": 48, "masters_min_hours_before_next_hard": 72 },
+      "classification": {
+        "requires_detected_reps": true,
+        "work_rep_class": "interval",
+        "work_reps": { "min": 3, "max": 8 },
+        "rep_duration_sec": { "min": 150, "max": 360 },
+        "pace_ratio_to_threshold": { "min": 0.86, "max": 0.97 }
+      },
+      "phase_emphasis": { "base": 0.1, "support": 0.8, "specific": 1.0, "taper": 0.4 },
+      "race_emphasis": { "5k": 1.0, "10k": 1.0, "10mile": 0.7, "half": 0.6 },
+      "masters_note": "The highest-cost session in the pack. One per week is the ceiling after 40, and in a week that also contains a threshold session it should be the one that gets cut when recovery is poor."
+    },
+    {
+      "id": "short_intervals",
+      "display_name": "Short intervals (30/30, 1-minute reps)",
+      "family": "vo2max",
+      "session_role": "key_session",
+      "activity_type": "run",
+      "zone": "z3",
+      "intent": "Accumulate z3 time in short bursts with incomplete recovery. Oxygen uptake stays elevated through the short floats, so total time near VO2max is high while peak discomfort and impact per rep stay low.",
+      "primary_adaptations": ["vo2max", "running_economy", "lactate_tolerance"],
+      "prescription": {
+        "structure": "intervals",
+        "segments": [
+          { "kind": "warmup", "distance_km": 2.5, "pace_anchor": "easy_pace" },
+          { "kind": "work", "repeat_count": { "min": 10, "max": 20 }, "rep_duration_sec": { "min": 30, "max": 90 }, "pace_anchor": "vo2max_pace" },
+          { "kind": "rest", "rep_duration_sec": { "min": 30, "max": 90 }, "pace_anchor": "easy_pace" },
+          { "kind": "cooldown", "distance_km": 2, "pace_anchor": "easy_pace" }
+        ],
+        "total_work_duration_min": { "min": 10, "max": 20 },
+        "rest_ratio_of_work": { "min": 0.7, "max": 1.0 }
+      },
+      "load": { "recovery_cost": 0.7, "counts_as_quality": true, "min_hours_before_next_hard": 48, "masters_min_hours_before_next_hard": 72 },
+      "classification": {
+        "requires_detected_reps": true,
+        "work_rep_class": "interval",
+        "work_reps": { "min": 8, "max": 25 },
+        "rep_duration_sec": { "min": 25, "max": 100 },
+        "pace_ratio_to_threshold": { "min": 0.85, "max": 0.97 },
+        "rest_ratio_of_work": { "min": 0.5, "max": 1.3 },
+        "note": "The incomplete recovery is the defining feature and the discriminator against repetitions, which share the rep length and pace but take full recovery."
+      },
+      "phase_emphasis": { "base": 0.3, "support": 0.9, "specific": 0.9, "taper": 0.5 },
+      "race_emphasis": { "5k": 1.0, "10k": 1.0, "10mile": 0.7, "half": 0.6 },
+      "masters_note": "The better-tolerated way to get VO2max stimulus after 40 — substitute for vo2max_intervals when the previous week was heavy or sleep has been poor."
+    },
+    {
+      "id": "fartlek",
+      "display_name": "Fartlek",
+      "family": "vo2max",
+      "session_role": "key_session",
+      "activity_type": "run",
+      "zone": "z3",
+      "intent": "Effort-based variable-pace running with no measured course. The session to reach for when the venue is unknown, the GPS is unreliable, or the athlete needs quality without the pressure of hitting splits.",
+      "primary_adaptations": ["vo2max", "lactate_tolerance", "pace_variability_tolerance"],
+      "prescription": {
+        "structure": "intervals",
+        "segments": [
+          { "kind": "warmup", "duration_min": 12, "pace_anchor": "easy_pace" },
+          { "kind": "work", "repeat_count": { "min": 6, "max": 12 }, "rep_duration_min": { "min": 1, "max": 4 }, "pace_anchor": "vo2max_pace", "prescribed_by": "effort" },
+          { "kind": "rest", "rep_duration_min": { "min": 1, "max": 3 }, "pace_anchor": "easy_pace" },
+          { "kind": "cooldown", "duration_min": 10, "pace_anchor": "easy_pace" }
+        ],
+        "total_work_duration_min": { "min": 15, "max": 28 }
+      },
+      "load": { "recovery_cost": 0.7, "counts_as_quality": true, "min_hours_before_next_hard": 48, "masters_min_hours_before_next_hard": 72 },
+      "classification": {
+        "requires_detected_reps": true,
+        "work_reps": { "min": 4, "max": 15 },
+        "rep_duration_sec": { "min": 45, "max": 300 },
+        "rep_duration_variability_cv": { "min": 0.15, "max": 1.0 },
+        "note": "Distinguished from structured intervals chiefly by irregular rep durations — a high coefficient of variation across reps is the strongest signal."
+      },
+      "phase_emphasis": { "base": 0.6, "support": 0.8, "specific": 0.6, "taper": 0.4 },
+      "race_emphasis": { "5k": 0.9, "10k": 0.9, "10mile": 0.8, "half": 0.8 },
+      "portability": "high"
+    },
+    {
+      "id": "hill_repeats",
+      "display_name": "Hill repeats",
+      "family": "vo2max",
+      "session_role": "key_session",
+      "activity_type": "run",
+      "zone": "z3",
+      "intent": "VO2max-adjacent stimulus with strength and running-economy benefit, at lower impact than flat intervals because ground contact is shorter and eccentric loading is reduced.",
+      "primary_adaptations": ["vo2max", "running_economy", "muscular_strength", "tendon_stiffness"],
+      "prescription": {
+        "structure": "intervals",
+        "segments": [
+          { "kind": "warmup", "distance_km": 2.5, "pace_anchor": "easy_pace" },
+          { "kind": "work", "repeat_count": { "min": 6, "max": 10 }, "rep_duration_sec": { "min": 45, "max": 90 }, "prescribed_by": "effort", "gradient_pct": { "min": 4, "max": 8 } },
+          { "kind": "rest", "rep_duration_sec": { "min": 90, "max": 180 }, "pace_anchor": "easy_pace", "note": "jog back down" },
+          { "kind": "cooldown", "distance_km": 2, "pace_anchor": "easy_pace" }
+        ]
+      },
+      "load": { "recovery_cost": 0.75, "counts_as_quality": true, "min_hours_before_next_hard": 48, "masters_min_hours_before_next_hard": 72 },
+      "classification": {
+        "requires_detected_reps": true,
+        "work_reps": { "min": 4, "max": 14 },
+        "rep_duration_sec": { "min": 35, "max": 120 },
+        "elevation_gain_m_per_km": { "min": 15, "max": 200 },
+        "note": "Pace ratios are unreliable uphill; elevation gain per km plus rep structure is the discriminator."
+      },
+      "phase_emphasis": { "base": 0.9, "support": 0.8, "specific": 0.3, "taper": 0.1 },
+      "race_emphasis": { "5k": 0.9, "10k": 0.9, "10mile": 0.8, "half": 0.8 },
+      "masters_note": "A good first quality session of a block — much of the VO2max benefit with meaningfully less injury exposure than track intervals."
+    },
+
+    {
+      "id": "repetitions",
+      "display_name": "Repetitions (200-400m)",
+      "family": "neuromuscular",
+      "session_role": "key_session",
+      "activity_type": "run",
+      "zone": "z3",
+      "intent": "Short, fast reps with full recovery. Trains running economy and recruitment rather than the aerobic system — the recoveries are long precisely so this does not become a lactate session.",
+      "primary_adaptations": ["running_economy", "neuromuscular_recruitment", "speed_reserve"],
+      "prescription": {
+        "structure": "intervals",
+        "segments": [
+          { "kind": "warmup", "distance_km": 2.5, "pace_anchor": "easy_pace" },
+          { "kind": "work", "repeat_count": { "min": 6, "max": 12 }, "rep_distance_m": { "min": 200, "max": 400 }, "pace_anchor": "rep_pace" },
+          { "kind": "rest", "rep_duration_sec": { "min": 120, "max": 240 }, "pace_anchor": "easy_pace", "note": "full recovery, walking allowed" },
+          { "kind": "cooldown", "distance_km": 2, "pace_anchor": "easy_pace" }
+        ],
+        "total_work_distance_m": { "min": 1600, "max": 3600 }
+      },
+      "load": { "recovery_cost": 0.5, "counts_as_quality": true, "min_hours_before_next_hard": 48, "masters_min_hours_before_next_hard": 48 },
+      "classification": {
+        "requires_detected_reps": true,
+        "work_rep_class": "interval",
+        "work_reps": { "min": 5, "max": 16 },
+        "rep_distance_m": { "min": 180, "max": 450 },
+        "pace_ratio_to_threshold": { "min": 0.80, "max": 0.92 },
+        "rest_ratio_of_work": { "min": 1.5, "max": 5.0 }
+      },
+      "phase_emphasis": { "base": 0.6, "support": 0.5, "specific": 0.8, "taper": 0.7 },
+      "race_emphasis": { "5k": 1.0, "10k": 0.8, "10mile": 0.5, "half": 0.4 },
+      "masters_note": "Speed is the quality that erodes fastest after 40, and this is the cheapest way to defend it. Keep it in the plan year-round, including through base."
+    },
+    {
+      "id": "strides",
+      "display_name": "Strides",
+      "family": "neuromuscular",
+      "session_role": "easy_run",
+      "activity_type": "run",
+      "zone": "z3",
+      "intent": "Four to eight relaxed accelerations tacked onto an easy run. Near-zero recovery cost, keeps the neuromuscular system awake between quality sessions.",
+      "primary_adaptations": ["running_economy", "neuromuscular_recruitment"],
+      "prescription": {
+        "structure": "addon",
+        "segments": [
+          { "kind": "work", "repeat_count": { "min": 4, "max": 8 }, "rep_duration_sec": { "min": 15, "max": 25 }, "pace_anchor": "rep_pace", "prescribed_by": "effort" },
+          { "kind": "rest", "rep_duration_sec": { "min": 45, "max": 90 }, "note": "walk or easy jog to full recovery" }
+        ],
+        "attaches_to": ["easy_run", "long_run", "recovery_run"]
+      },
+      "load": { "recovery_cost": 0.05, "counts_as_quality": false, "min_hours_before_next_hard": 0 },
+      "classification": {
+        "requires_detected_reps": true,
+        "work_reps": { "min": 3, "max": 10 },
+        "rep_duration_sec": { "min": 10, "max": 30 },
+        "occurs_within_session_type": ["easy_run", "long_run"],
+        "note": "Detected reps this short inside an otherwise easy run should NOT promote the session to a key session."
+      },
+      "phase_emphasis": { "base": 1.0, "support": 1.0, "specific": 1.0, "taper": 1.0 },
+      "race_emphasis": { "5k": 1.0, "10k": 1.0, "10mile": 1.0, "half": 1.0 }
+    },
+    {
+      "id": "hill_sprints",
+      "display_name": "Hill sprints",
+      "family": "neuromuscular",
+      "session_role": "easy_run",
+      "activity_type": "run",
+      "zone": "z3",
+      "intent": "Six to ten maximal 8-12 second efforts up a steep hill with full recovery. Explicitly a strength and tendon session that happens to be running, not an aerobic one.",
+      "primary_adaptations": ["neuromuscular_power", "tendon_stiffness", "injury_resilience", "fast_twitch_preservation"],
+      "prescription": {
+        "structure": "addon",
+        "segments": [
+          { "kind": "work", "repeat_count": { "min": 6, "max": 10 }, "rep_duration_sec": { "min": 8, "max": 12 }, "prescribed_by": "effort", "gradient_pct": { "min": 8, "max": 15 } },
+          { "kind": "rest", "rep_duration_sec": { "min": 120, "max": 180 }, "note": "walk down, full recovery" }
+        ],
+        "attaches_to": ["easy_run"],
+        "progression": "Start at 4 reps and add one per week to a ceiling of 10."
+      },
+      "load": { "recovery_cost": 0.2, "counts_as_quality": false, "min_hours_before_next_hard": 24 },
+      "classification": {
+        "requires_detected_reps": true,
+        "work_reps": { "min": 4, "max": 12 },
+        "rep_duration_sec": { "min": 6, "max": 15 },
+        "elevation_gain_m_per_km": { "min": 40, "max": 400 }
+      },
+      "phase_emphasis": { "base": 1.0, "support": 0.7, "specific": 0.4, "taper": 0.2 },
+      "race_emphasis": { "5k": 1.0, "10k": 1.0, "10mile": 0.9, "half": 0.9 },
+      "masters_note": "One of the highest-value-per-minute sessions available after 40: it defends fast-twitch function and tendon stiffness for about four minutes of actual work."
+    },
+
+    {
+      "id": "race_pace_intervals",
+      "display_name": "Race-pace intervals",
+      "family": "race_specific",
+      "session_role": "key_session",
+      "activity_type": "run",
+      "zone": "z2",
+      "intent": "Long reps at goal race pace. Rehearses the exact rhythm and effort of race day and calibrates whether the goal is real.",
+      "primary_adaptations": ["specific_endurance", "pacing_discipline", "running_economy_at_race_pace"],
+      "prescription": {
+        "structure": "intervals",
+        "segments": [
+          { "kind": "warmup", "distance_km": 2.5, "pace_anchor": "easy_pace" },
+          { "kind": "work", "repeat_count": { "min": 3, "max": 5 }, "rep_distance_m": { "min": 1600, "max": 3200 }, "pace_anchor": "race_pace_target" },
+          { "kind": "rest", "rep_duration_sec": { "min": 90, "max": 180 }, "pace_anchor": "easy_pace" },
+          { "kind": "cooldown", "distance_km": 2, "pace_anchor": "easy_pace" }
+        ],
+        "total_work_distance_m_by_race": { "5k": { "min": 4000, "max": 6000 }, "10k": { "min": 6000, "max": 9000 }, "10mile": { "min": 8000, "max": 12000 }, "half": { "min": 8000, "max": 14000 } }
+      },
+      "load": { "recovery_cost": 0.75, "counts_as_quality": true, "min_hours_before_next_hard": 48, "masters_min_hours_before_next_hard": 72 },
+      "classification": {
+        "requires_detected_reps": true,
+        "work_rep_class": "tempo",
+        "work_reps": { "min": 2, "max": 6 },
+        "rep_duration_sec": { "min": 300, "max": 900 },
+        "pace_ratio_to_threshold": { "min": 0.93, "max": 1.06 },
+        "note": "Overlaps heavily with cruise_intervals; the discriminator is proximity to a target race and whether the pace matches race_pace_target rather than threshold_pace."
+      },
+      "phase_emphasis": { "base": 0.0, "support": 0.4, "specific": 1.0, "taper": 0.7 },
+      "race_emphasis": { "5k": 1.0, "10k": 1.0, "10mile": 1.0, "half": 1.0 }
+    },
+    {
+      "id": "tune_up_race",
+      "display_name": "Tune-up race",
+      "family": "race_specific",
+      "session_role": "key_session",
+      "activity_type": "run",
+      "zone": "z3",
+      "intent": "A shorter race run at full effort during the build. Delivers a quality stimulus no workout matches, validates fitness, and rehearses race logistics.",
+      "primary_adaptations": ["vo2max", "lactate_tolerance", "race_readiness", "fitness_calibration"],
+      "prescription": {
+        "structure": "race",
+        "distance_by_target_race": { "5k": ["1500m", "3k"], "10k": ["5k"], "10mile": ["5k", "10k"], "half": ["5k", "10k"] },
+        "timing": "Best placed 3-5 weeks out from the target race; not inside the taper.",
+        "frequency": "At most one per training block."
+      },
+      "load": { "recovery_cost": 1.0, "counts_as_quality": true, "min_hours_before_next_hard": 72, "masters_min_hours_before_next_hard": 96 },
+      "classification": {
+        "requires_detected_reps": false,
+        "pace_ratio_to_threshold": { "min": 0.88, "max": 1.0 },
+        "is_personal_best_candidate": true,
+        "duration_min": { "min": 12, "max": 60 }
+      },
+      "phase_emphasis": { "base": 0.0, "support": 0.5, "specific": 1.0, "taper": 0.0 },
+      "race_emphasis": { "5k": 1.0, "10k": 1.0, "10mile": 1.0, "half": 1.0 },
+      "recovery_after_days_easy": { "1500m": 2, "3k": 2, "5k": 3, "10k": 5, "half": 8 }
+    },
+
+    {
+      "id": "strength_heavy",
+      "display_name": "Heavy strength session",
+      "family": "support",
+      "session_role": "strength",
+      "activity_type": "circuit_training",
+      "zone": null,
+      "intent": "Compound lifts at near-maximal load with low reps. Preserves muscle mass, leg-spring stiffness and bone density — the qualities that decline fastest with age and that no amount of running defends.",
+      "primary_adaptations": ["maximal_strength", "bone_density", "tendon_stiffness", "running_economy", "injury_resilience"],
+      "prescription": {
+        "structure": "resistance",
+        "sessions_per_week": { "min": 1, "max": 2 },
+        "duration_min": { "min": 30, "max": 45 },
+        "movements": ["squat_or_split_squat", "single_leg_deadlift", "calf_raise", "hip_hinge", "core_antirotation"],
+        "sets": { "min": 3, "max": 4 },
+        "reps": { "min": 4, "max": 6 },
+        "intensity": "heavy — leave 1-2 reps in reserve, not to failure",
+        "placement_rule": "Same day as a quality run (after it, or several hours later) rather than on an easy day, so easy days stay genuinely easy. Never the day before a key session."
+      },
+      "load": { "recovery_cost": 0.5, "counts_as_quality": false, "min_hours_before_next_hard": 24 },
+      "classification": {
+        "activity_type": "circuit_training",
+        "duration_min": { "min": 20, "max": 75 }
+      },
+      "phase_emphasis": { "base": 1.0, "support": 1.0, "specific": 0.7, "taper": 0.3 },
+      "race_emphasis": { "5k": 1.0, "10k": 1.0, "10mile": 1.0, "half": 1.0 },
+      "masters_note": "The single highest-return non-running addition after 40. Two sessions a week is the evidence-supported dose; drop to one in the specific phase and to maintenance-only in the taper, but do not drop it entirely."
+    },
+    {
+      "id": "plyometrics",
+      "display_name": "Plyometrics / bounding",
+      "family": "support",
+      "session_role": "strength",
+      "activity_type": "circuit_training",
+      "zone": null,
+      "intent": "Low-volume jumping and bounding to maintain elastic recoil in the tendon-muscle unit.",
+      "primary_adaptations": ["tendon_stiffness", "neuromuscular_power", "running_economy"],
+      "prescription": {
+        "structure": "resistance",
+        "duration_min": { "min": 8, "max": 15 },
+        "sessions_per_week": { "min": 1, "max": 2 },
+        "placement_rule": "Attach to the start of a strength session or a quality run's warmup. Volume stays low — quality of contact matters more than count.",
+        "contacts_per_session": { "min": 40, "max": 100 }
+      },
+      "load": { "recovery_cost": 0.3, "counts_as_quality": false, "min_hours_before_next_hard": 24 },
+      "classification": { "activity_type": "circuit_training", "duration_min": { "min": 5, "max": 25 } },
+      "phase_emphasis": { "base": 1.0, "support": 0.8, "specific": 0.5, "taper": 0.2 },
+      "race_emphasis": { "5k": 1.0, "10k": 0.9, "10mile": 0.8, "half": 0.8 },
+      "masters_note": "Introduce gradually — tendons adapt more slowly than muscle after 40. Hill sprints are a lower-risk entry point to the same adaptation."
+    },
+    {
+      "id": "mobility_yoga",
+      "display_name": "Mobility / yoga",
+      "family": "support",
+      "session_role": "yoga",
+      "activity_type": "yoga",
+      "zone": null,
+      "intent": "Range of motion, hip and thoracic mobility, and parasympathetic downshift. Not a training stimulus; a maintenance and recovery one.",
+      "primary_adaptations": ["range_of_motion", "recovery_facilitation"],
+      "prescription": {
+        "structure": "mobility",
+        "duration_min": { "min": 15, "max": 60 },
+        "sessions_per_week": { "min": 1, "max": 3 },
+        "placement_rule": "Any day, including rest days and the evening after a hard session."
+      },
+      "load": { "recovery_cost": 0.05, "counts_as_quality": false, "min_hours_before_next_hard": 0 },
+      "classification": { "activity_type": "yoga" },
+      "phase_emphasis": { "base": 1.0, "support": 1.0, "specific": 1.0, "taper": 1.0 },
+      "race_emphasis": { "5k": 1.0, "10k": 1.0, "10mile": 1.0, "half": 1.0 }
+    },
+    {
+      "id": "cross_training_aerobic",
+      "display_name": "Aerobic cross-training",
+      "family": "support",
+      "session_role": "easy_run",
+      "activity_type": "other",
+      "zone": "z1",
+      "intent": "Non-impact aerobic volume. Replaces easy running when impact must be limited or when weekly volume has hit its structural ceiling but the aerobic system has room.",
+      "primary_adaptations": ["mitochondrial_density", "capillarisation", "recovery_facilitation"],
+      "prescription": {
+        "structure": "continuous",
+        "modalities": [
+          { "id": "aqua_jogging", "time_multiplier_vs_running": 1.0, "specificity": 0.85, "impact": "none" },
+          { "id": "elliptical",    "time_multiplier_vs_running": 1.15, "specificity": 0.7, "impact": "low" },
+          { "id": "cycling",       "time_multiplier_vs_running": 1.5, "specificity": 0.5, "impact": "none" },
+          { "id": "rowing",        "time_multiplier_vs_running": 1.3, "specificity": 0.4, "impact": "none" },
+          { "id": "swimming",      "time_multiplier_vs_running": 1.4, "specificity": 0.3, "impact": "none" }
+        ],
+        "control_variable": "heart rate, not pace or distance — match the HR band of the run being replaced"
+      },
+      "load": { "recovery_cost": 0.2, "counts_as_quality": false, "min_hours_before_next_hard": 0 },
+      "classification": { "activity_type": "other" },
+      "phase_emphasis": { "base": 0.7, "support": 0.5, "specific": 0.3, "taper": 0.3 },
+      "race_emphasis": { "5k": 0.6, "10k": 0.6, "10mile": 0.7, "half": 0.7 }
+    },
+    {
+      "id": "rest",
+      "display_name": "Rest day",
+      "family": "support",
+      "session_role": null,
+      "activity_type": null,
+      "zone": null,
+      "intent": "Complete absence of training. A scheduled component of the week, not a failure of it.",
+      "primary_adaptations": ["recovery_facilitation", "adaptation_consolidation"],
+      "prescription": { "structure": "none", "days_per_week": { "min": 1, "max": 3 } },
+      "load": { "recovery_cost": 0.0, "counts_as_quality": false, "min_hours_before_next_hard": 0 },
+      "phase_emphasis": { "base": 1.0, "support": 1.0, "specific": 1.0, "taper": 1.0 },
+      "race_emphasis": { "5k": 1.0, "10k": 1.0, "10mile": 1.0, "half": 1.0 },
+      "masters_note": "At least one full rest day per week, and two in a deload week. Recovery is where a 41-year-old's adaptation actually happens; training days only create the demand for it."
+    }
+  ],
+
+  "classification_precedence": [
+    "If activity_type is not run, classify by activity_type alone (yoga -> mobility_yoga, circuit_training -> strength_heavy or plyometrics by duration, other -> cross_training_aerobic).",
+    "If the workout is a personal-best candidate at a standard race distance and pace_ratio_to_threshold < 1.0, prefer tune_up_race over any workout type.",
+    "If detected work reps < 2, the session is continuous: choose among recovery_run, easy_run, steady_run, tempo_continuous, long_run, long_run_progression by duration and pace ratio.",
+    "If detected reps exist but every rep is under 30 seconds and the surrounding run is easy, treat as strides or hill_sprints (an addon) and classify the SESSION by its continuous portion — do not promote it to a key session.",
+    "Otherwise use work_rep_class (tempo vs interval, matching the app's existing 360s / 1600m split) to pick the family, then rep duration and pace ratio to pick the type within it.",
+    "Elevation gain per km overrides pace-based discrimination: uphill work is systematically slower than its physiological intensity implies."
+  ]
+}

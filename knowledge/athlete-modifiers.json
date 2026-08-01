@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "premise": "Modifiers are deltas applied on top of the base documents, in declaration order, so the base numbers stay recognisable as the textbook ones and every departure from them is explicit and attributable. A consumer resolves the active profile by applying each modifier's overrides in sequence.",
+
+  "modifiers": [
+    {
+      "id": "masters_40_plus",
+      "display_name": "Masters (40+)",
+      "applies_when": "athlete age >= 40",
+      "evidence_summary": "VO2max declines roughly 10% per decade from 40, but longitudinal data on masters athletes shows the rate tracks training volume and intensity far more than age itself — declines range from -5% to -46% per decade depending on what the athlete kept doing. What genuinely changes is recovery time between hard efforts and the rate of loss of muscle power and tendon stiffness. The adjustments are therefore about spacing and strength, not about training easier.",
+      "overrides": {
+        "progression_rules.hard_day_spacing.min_hours": 72,
+        "progression_rules.quality_sessions_per_week.max_per_week": 2,
+        "progression_rules.weekly_volume_ramp.max_increase_fraction": 0.08,
+        "progression_rules.deload_cadence.max_consecutive_loading_weeks": 3,
+        "progression_rules.consecutive_running_days.max_consecutive": 3,
+        "progression_rules.rest_days_per_week.min_per_week": 1,
+        "periodization.loading_cycle": "masters_40_plus"
+      },
+      "additions": [
+        "strength_heavy at 2 sessions per week through base and support, 1 through specific, maintenance-only in taper. This is not optional supplementary work — it is the countermeasure for the qualities that decline fastest.",
+        "Neuromuscular work (strides, hill sprints, or repetitions) in every week of the block including base. Speed is the first quality lost and the cheapest to defend.",
+        "Prefer cruise_intervals over long continuous tempos, and short_intervals over classic VO2max intervals, when the previous week was heavy — same stimulus, lower cost, easier to abandon mid-session if the day is bad."
+      ],
+      "warnings": [
+        "A Tuesday/Thursday/Saturday hard pattern is the specific structure that produces overreaching after 40, typically surfacing 6-8 weeks in. Two quality days spaced 72 hours apart is the pattern that works.",
+        "Do not read a reduced hard-session count as reduced intensity. The intensity of the sessions that remain should be undiminished — that is what defends VO2max."
+      ]
+    },
+    {
+      "id": "full_time_work",
+      "display_name": "Full-time work, limited weekday time",
+      "applies_when": "athlete declares constrained weekday availability",
+      "evidence_summary": "Not a physiological modifier. It changes which sessions are schedulable and therefore what the plan should be built out of in the first place, rather than what the plan should ask the body to do.",
+      "overrides": {
+        "periodization.templates.*.running_days_per_week": { "min": 4, "max": 5 },
+        "progression_rules.long_run_duration_cap.note": "Weekday long runs are rarely feasible; treat the weekend long-run slot as near-fixed and plan the week backwards from it."
+      },
+      "additions": [
+        "Build weekday quality around a 45-60 minute door-to-door ceiling. This favours cruise_intervals and short_intervals over long continuous tempos and classic VO2max sessions, which is fortunate — those are also the masters-preferred versions.",
+        "Attach strength to a quality day rather than giving it its own slot. Two sessions a week that each add 30 minutes to an existing training day cost far less schedule than two standalone ones.",
+        "Prefer effort-based prescription for at least one weekly quality session so it survives being moved to an unfamiliar route, a treadmill, or an unplanned early morning.",
+        "Place the two quality days to respect 72-hour spacing within the days actually available — for a weekend-long-run athlete, Tuesday and Friday spaces better against a Sunday long run than Tuesday and Thursday does."
+      ],
+      "warnings": [
+        "The most common failure under time pressure is shortening every session equally. Shorten the easy runs and protect the quality sessions and the long run intact — see session_priority in adjustment-policies.",
+        "Life stress and training stress draw on the same recovery budget. A heavy work week is a reason to apply poor_recovery_signal policies, not to treat the plan as behind."
+      ]
+    },
+    {
+      "id": "middle_long_distance_focus",
+      "display_name": "5K-half focus, no marathon intent",
+      "applies_when": "target races are 5K to half marathon",
+      "evidence_summary": "5K is 90-95% aerobic, 10K 92-97%, half 98-99%. All three are aerobically dominated, so the base is shared; what differs is how much of the quality budget goes to VO2max versus threshold, and how long the long run needs to be.",
+      "overrides": {
+        "progression_rules.long_run_duration_cap.cap_min_by_race": { "5k": 80, "10k": 90, "10mile": 105, "half": 110 },
+        "periodization.templates.*.long_run_share_of_week": { "min": 0.25, "max": 0.33 }
+      },
+      "additions": [
+        "Threshold work is the through-line across all three distances and should never fully disappear from a week, including in a 5K block.",
+        "The 5K-half range lets one aerobic base serve several race distances, so a tune-up 5K in a half block is genuinely useful training rather than a distraction.",
+        "Without marathon-length long runs there is spare recovery capacity — spend it on strength and on neuromuscular quality, not on extra aerobic volume."
+      ],
+      "warnings": [
+        "Do not import marathon-plan volume logic. Weekly volume past the point where it starts eating quality-session quality is counterproductive for these distances."
+      ]
+    },
+    {
+      "id": "club_sessions_fixed",
+      "display_name": "Fixed club sessions in the week",
+      "applies_when": "the week contains imported sessions the athlete intends to attend",
+      "evidence_summary": "Not physiological. A club session is an externally fixed point that the rest of the week must be planned around, and it is usually a quality session whether or not it was intended as one.",
+      "additions": [
+        "Classify the club session against session-types before planning around it. A club 'tempo' that is actually 8 x 3 min at 5K pace is a VO2max session and consumes that budget.",
+        "Treat attended club sessions as anchors: assign roles to the remaining days after placing them, not before.",
+        "If a club session lands adjacent to the long run, move the long run — it is the more movable of the two."
+      ]
+    }
+  ],
+
+  "active_profile_example": {
+    "note": "The profile this pack was authored against.",
+    "modifiers": ["masters_40_plus", "full_time_work", "middle_long_distance_focus", "club_sessions_fixed"],
+    "resolved_key_numbers": {
+      "quality_sessions_per_week_max": 2,
+      "min_hours_between_quality": 72,
+      "running_days_per_week": { "min": 4, "max": 5 },
+      "max_weekly_volume_increase_fraction": 0.08,
+      "loading_cycle": "3 loading weeks : 1 deload week at 0.70",
+      "long_run_duration_cap_min": 110,
+      "strength_sessions_per_week": { "min": 1, "max": 2 },
+      "max_consecutive_running_days": 3,
+      "weekday_session_ceiling_min": 60
+    }
+  }
+}
