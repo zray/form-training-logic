@@ -173,8 +173,24 @@
       "assumes": "Base of ~0.7 of intended peak. The extra four weeks over the 12-week version all go into base and support.",
       "peak_week_indexes": [11, 13],
       "deload_week_indexes": [4, 8, 12],
-      "derives_from": "10k_12wk",
-      "derivation": "Insert four additional weeks at the front as base (volume_factor 0.70, 0.75, 0.80, 0.60-deload; quality_sessions 1, 1, 2, 1; long_run_min 55, 60, 65, 50; required long_run + hill_repeats + strides), then run 10k_12wk weeks 1-12 as weeks 5-16 with deload indexes shifted accordingly."
+      "weeks": [
+        { "week": 1,  "phase": "base",     "volume_factor": 0.70, "quality_sessions": 1, "long_run_min": 55, "required": ["long_run", "hill_repeats", "strides"], "recommended": ["strength_heavy"] },
+        { "week": 2,  "phase": "base",     "volume_factor": 0.75, "quality_sessions": 1, "long_run_min": 60, "required": ["long_run", "hill_repeats", "strides"], "recommended": ["strength_heavy"] },
+        { "week": 3,  "phase": "base",     "volume_factor": 0.80, "quality_sessions": 2, "long_run_min": 65, "required": ["long_run", "hill_repeats", "strides"], "recommended": ["strength_heavy"] },
+        { "week": 4,  "phase": "base",     "volume_factor": 0.60, "quality_sessions": 1, "long_run_min": 50, "deload": true, "required": ["long_run"], "recommended": ["strides"] },
+        { "week": 5,  "phase": "base",     "volume_factor": 0.80, "quality_sessions": 1, "long_run_min": 60, "required": ["long_run", "strides"], "recommended": ["hill_repeats", "strength_heavy"] },
+        { "week": 6,  "phase": "base",     "volume_factor": 0.86, "quality_sessions": 2, "long_run_min": 65, "required": ["long_run", "hill_repeats"], "recommended": ["hill_sprints", "strength_heavy"] },
+        { "week": 7,  "phase": "base",     "volume_factor": 0.92, "quality_sessions": 2, "long_run_min": 70, "required": ["long_run", "cruise_intervals", "repetitions"], "recommended": ["strength_heavy"] },
+        { "week": 8,  "phase": "base",     "volume_factor": 0.68, "quality_sessions": 1, "long_run_min": 55, "deload": true, "required": ["long_run"], "recommended": ["strides"] },
+        { "week": 9,  "phase": "support",  "volume_factor": 0.95, "quality_sessions": 2, "long_run_min": 75, "required": ["long_run", "tempo_continuous", "vo2max_intervals"], "recommended": ["strength_heavy"] },
+        { "week": 10, "phase": "support",  "volume_factor": 0.98, "quality_sessions": 2, "long_run_min": 80, "required": ["long_run", "cruise_intervals", "short_intervals"], "recommended": ["strides"] },
+        { "week": 11, "phase": "support",  "volume_factor": 1.00, "quality_sessions": 2, "long_run_min": 85, "required": ["long_run_progression", "vo2max_intervals"], "recommended": ["strength_heavy"] },
+        { "week": 12, "phase": "support",  "volume_factor": 0.70, "quality_sessions": 2, "long_run_min": 60, "deload": true, "required": ["tune_up_race"], "recommended": ["easy_run"], "note": "5K tune-up." },
+        { "week": 13, "phase": "specific", "volume_factor": 0.98, "quality_sessions": 2, "long_run_min": 85, "required": ["race_pace_intervals", "vo2max_intervals"], "recommended": ["long_run", "strides"] },
+        { "week": 14, "phase": "specific", "volume_factor": 0.92, "quality_sessions": 2, "long_run_min": 80, "required": ["race_pace_intervals", "short_intervals"], "recommended": ["long_run", "repetitions"] },
+        { "week": 15, "phase": "taper",    "volume_factor": 0.66, "quality_sessions": 2, "long_run_min": 60, "required": ["race_pace_intervals", "strides"], "recommended": ["repetitions"] },
+        { "week": 16, "phase": "taper",    "volume_factor": 0.45, "quality_sessions": 1, "long_run_min": 40, "race_week": true, "required": ["strides"], "recommended": ["short_intervals"] }
+      ]
     },
     {
       "id": "5k_12wk",
@@ -204,10 +220,27 @@
       "race_distance": "5k",
       "total_weeks": 16,
       "running_days_per_week": { "min": 4, "max": 5 },
+      "assumes": "Base of ~0.7 of intended peak. The extra four weeks over the 12-week version all go into base.",
       "peak_week_indexes": [11, 13],
       "deload_week_indexes": [4, 8, 12],
-      "derives_from": "5k_12wk",
-      "derivation": "Insert four base weeks at the front (volume_factor 0.72, 0.78, 0.84, 0.62-deload; quality_sessions 1, 1, 2, 1; long_run_min 45, 50, 55, 45; required long_run + hill_sprints + strides, recommended hill_repeats + strength_heavy), then run 5k_12wk weeks 1-12 as weeks 5-16."
+      "weeks": [
+        { "week": 1,  "phase": "base",     "volume_factor": 0.72, "quality_sessions": 1, "long_run_min": 45, "required": ["long_run", "hill_sprints", "strides"], "recommended": ["hill_repeats", "strength_heavy"] },
+        { "week": 2,  "phase": "base",     "volume_factor": 0.78, "quality_sessions": 1, "long_run_min": 50, "required": ["long_run", "hill_sprints", "strides"], "recommended": ["hill_repeats", "strength_heavy"] },
+        { "week": 3,  "phase": "base",     "volume_factor": 0.84, "quality_sessions": 2, "long_run_min": 55, "required": ["long_run", "hill_sprints", "strides"], "recommended": ["hill_repeats", "strength_heavy"] },
+        { "week": 4,  "phase": "base",     "volume_factor": 0.62, "quality_sessions": 1, "long_run_min": 45, "deload": true, "required": ["long_run"], "recommended": ["strides"] },
+        { "week": 5,  "phase": "base",     "volume_factor": 0.82, "quality_sessions": 1, "long_run_min": 55, "required": ["long_run", "strides"], "recommended": ["hill_sprints", "strength_heavy"] },
+        { "week": 6,  "phase": "base",     "volume_factor": 0.88, "quality_sessions": 2, "long_run_min": 60, "required": ["long_run", "hill_repeats", "repetitions"], "recommended": ["strength_heavy"] },
+        { "week": 7,  "phase": "base",     "volume_factor": 0.94, "quality_sessions": 2, "long_run_min": 65, "required": ["long_run", "cruise_intervals", "repetitions"], "recommended": ["hill_sprints", "strength_heavy"] },
+        { "week": 8,  "phase": "base",     "volume_factor": 0.68, "quality_sessions": 1, "long_run_min": 50, "deload": true, "required": ["long_run"], "recommended": ["strides"] },
+        { "week": 9,  "phase": "support",  "volume_factor": 0.96, "quality_sessions": 2, "long_run_min": 70, "required": ["tempo_continuous", "vo2max_intervals"], "recommended": ["long_run", "strength_heavy"] },
+        { "week": 10, "phase": "support",  "volume_factor": 0.98, "quality_sessions": 2, "long_run_min": 75, "required": ["cruise_intervals", "short_intervals"], "recommended": ["long_run", "repetitions"] },
+        { "week": 11, "phase": "support",  "volume_factor": 1.00, "quality_sessions": 2, "long_run_min": 75, "required": ["tempo_continuous", "vo2max_intervals"], "recommended": ["long_run", "strength_heavy"] },
+        { "week": 12, "phase": "support",  "volume_factor": 0.70, "quality_sessions": 2, "long_run_min": 55, "deload": true, "required": ["tune_up_race"], "recommended": ["easy_run"], "note": "3K or parkrun tune-up." },
+        { "week": 13, "phase": "specific", "volume_factor": 0.96, "quality_sessions": 2, "long_run_min": 75, "required": ["vo2max_intervals", "race_pace_intervals"], "recommended": ["repetitions", "strides"] },
+        { "week": 14, "phase": "specific", "volume_factor": 0.90, "quality_sessions": 2, "long_run_min": 70, "required": ["short_intervals", "race_pace_intervals"], "recommended": ["repetitions"] },
+        { "week": 15, "phase": "taper",    "volume_factor": 0.66, "quality_sessions": 2, "long_run_min": 55, "required": ["race_pace_intervals", "repetitions"], "recommended": ["strides"] },
+        { "week": 16, "phase": "taper",    "volume_factor": 0.48, "quality_sessions": 1, "long_run_min": 35, "race_week": true, "required": ["strides"], "recommended": ["repetitions"], "note": "5K taper is shorter than a half's — 7-10 days is enough, so week 15 is only a mild cut." }
+      ]
     }
   ],
 
