@@ -33,6 +33,8 @@ Every number that departs from the generic textbook value does so because of a m
 
 ## Conventions
 
+- **`schema_version`** tracks the JSON *shape* — bump only on a breaking structural change.
+- **`knowledge_version`** tracks *content* — bump in every file touched by a change, matching `index.json`'s own value, so a consumer holding one file can tell it's current without fetching the manifest. Consumers that cache a document (e.g. the app's bundled fallback copy) compare this field to detect drift rather than diffing bytes — see `form/FormKit/Sources/FormKit/Knowledge/TrainingKnowledgeStore.swift`.
 - **IDs** are `snake_case` and stable. A retired id keeps its entry with `"deprecated": true` rather than disappearing.
 - **Units** are in the field name: `_sec`, `_min`, `_hours`, `_km`, `_m`, `_fraction`, `_factor`, `_pct`.
 - **Ranges** are `{"min": x, "max": y}`, inclusive. A bare number is exact, not a bound.
@@ -79,7 +81,7 @@ Sources are listed with the research notes in the app repo. Where the evidence i
 
 ## Editing
 
-Hand-authored. Bump `knowledge_version` in `index.json` on any content change, and `schema_version` only on a breaking shape change. Validate before committing:
+Hand-authored. On any content change, bump `knowledge_version` in `index.json` **and** in every document actually touched, to the same value — a consumer holding a single fetched file compares that field directly rather than fetching the manifest too. Bump `schema_version` only on a breaking shape change. Validate before committing:
 
 ```bash
 python3 -c "import json,glob; [json.load(open(f)) for f in glob.glob('knowledge/*.json')]; print('ok')"

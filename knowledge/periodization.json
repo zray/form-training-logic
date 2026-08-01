@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
+  "knowledge_version": "2026-08-01",
   "premise": "A training block is a sequence of phases, each of which changes what the quality sessions are for while weekly volume follows its own, largely independent, sawtooth. Phases answer 'what kind of hard?'; the loading cycle answers 'how much?'. Conflating the two is the usual reason a plan peaks in the wrong week.",
 
   "phase_library": [

@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
+  "knowledge_version": "2026-08-01",
   "premise": "A substitution answers: this session cannot happen as written — what preserves the most of its purpose? Fidelity is how much of the ORIGINAL session's primary adaptation survives, not how similar the two look. Every substitution names the constraint that triggered it, so the app can pick without guessing why the session is being changed.",
 
   "constraints": [

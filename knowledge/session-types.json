@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
+  "knowledge_version": "2026-08-01",
   "field_notes": {
     "session_role": "Maps 1:1 onto the app's SessionRole enum (long_run, key_session, easy_run, recovery_run, yoga, strength).",
     "activity_type": "Maps 1:1 onto the app's ActivityType enum (run, yoga, circuit_training, walk, other).",

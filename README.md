@@ -28,4 +28,4 @@ The documents cross-reference each other by id (session types, phases, constrain
 python3 -c "import json,glob; [json.load(open(f)) for f in glob.glob('knowledge/*.json')]; print('ok')"
 ```
 
-Bump `knowledge_version` in `knowledge/index.json` on any content change; bump `schema_version` only on a breaking shape change.
+On any content change, bump `knowledge_version` in `knowledge/index.json` **and** in every document touched, to the same value — see `knowledge/README.md`'s Conventions section for why. Bump `schema_version` only on a breaking shape change.

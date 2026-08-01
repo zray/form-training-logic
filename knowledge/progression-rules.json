@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
+  "knowledge_version": "2026-08-01",
   "premise": "These are the bounds a generated or adjusted plan must satisfy. Each rule is written so it can be evaluated against a proposed week without a model in the loop, and each carries a severity so a validator can distinguish 'reject and regenerate' from 'note it'.",
   "severity_levels": {
     "violation": "The week is invalid. Regenerate or clamp.",

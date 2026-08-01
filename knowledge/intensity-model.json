@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
+  "knowledge_version": "2026-08-01",
   "primary_model": "seiler_three_zone",
   "rationale": "Three zones are what the intensity-distribution literature is actually expressed in (80/20, polarized vs pyramidal), and they are the coarsest split that still separates the two mistakes that matter: easy running done too hard, and hard running not done hard enough. Daniels' five paces are carried alongside because they are what a session is actually prescribed in.",
 

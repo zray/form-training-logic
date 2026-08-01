@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
+  "knowledge_version": "2026-08-01",
   "premise": "Substitution answers 'this session cannot happen as written'. Adjustment answers 'something has already happened, what should the rest of the plan do about it?'. The default answer is almost always less than an athlete expects: consistency over a block matters more than any single session, and the strongest failure mode is compensating for a missed session by making the next one bigger.",
 
   "session_priority": {

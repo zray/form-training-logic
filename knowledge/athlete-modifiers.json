@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
+  "knowledge_version": "2026-08-01",
   "premise": "Modifiers are deltas applied on top of the base documents, in declaration order, so the base numbers stay recognisable as the textbook ones and every departure from them is explicit and attributable. A consumer resolves the active profile by applying each modifier's overrides in sequence.",
 
   "modifiers": [
